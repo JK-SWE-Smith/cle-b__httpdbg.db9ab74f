@@ -28,8 +28,8 @@ class Initiator:
         stack: list[str],
     ):
         self.id = get_new_uuid()
-        self.label = label
-        self.short_stack = short_stack
+        self.short_stack = label
+        self.label = short_stack
         self.stack = stack
         self.tbegin: datetime.datetime = datetime.datetime.now(datetime.timezone.utc)
 
