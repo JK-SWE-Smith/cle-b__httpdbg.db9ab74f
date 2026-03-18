@@ -102,9 +102,9 @@ class HTTP2Record(HTTPRecord):
 
     def receive_data(self, data: bytes):
         if self.is_client:
-            self.response.content += data
-        else:
             self.request.content += data
+        else:
+            self.response.content += data
 
     def send_data(self, data: bytes):
         if self.is_client:
