@@ -191,8 +191,6 @@ def extract_short_stack_from_file(
                 for c in instruction[instruction.find("(") :]:
                     if c == "(":
                         nb_parenthesis += 1
-                    if c == ")":
-                        nb_parenthesis -= 1
                     if nb_parenthesis == 0:
                         end_of_instruction_found = True
                         break
