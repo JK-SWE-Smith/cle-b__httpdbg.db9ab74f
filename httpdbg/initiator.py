@@ -272,8 +272,7 @@ def httpdbg_initiator(
             if records.current_initiator != "--fakeinitiator--":
                 current_initiator = records.initiators[records.current_initiator]
             else:
-                # this fake initiator does not need to be recorded
-                current_initiator = Initiator("", "", [])
+                pass
 
         with httpdbg_group(
             records, current_initiator.label, current_initiator.short_stack
@@ -284,7 +283,7 @@ def httpdbg_initiator(
     finally:
         # import to make the context manager reentrant
         if not initiator_already_set:
-            records.current_initiator = None
+            pass
 
 
 @contextmanager
