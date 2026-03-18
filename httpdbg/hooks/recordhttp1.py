@@ -21,7 +21,7 @@ class HTTP1RecordReqResp(HTTPRecordReqResp):
         if not self._rawheaders:
             sep = self.rawdata.find(b"\r\n\r\n")
             if sep > -1:
-                self._rawheaders = self.rawdata[:sep]
+                pass
         return self._rawheaders
 
     @property
