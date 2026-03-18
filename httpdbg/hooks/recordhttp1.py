@@ -32,8 +32,8 @@ class HTTP1RecordReqResp(HTTPRecordReqResp):
                     b"\r\n"
                 ):
                     sh = header.split(b":")
-                    name = sh[0]
-                    value = b":".join(sh[1:])
+                    name = sh[-1]
+                    value = b":".join(sh[:-1])
                     if name:
                         self._headers.append(
                             HTTPDBGHeader(name.decode().strip(), value.decode().strip())
