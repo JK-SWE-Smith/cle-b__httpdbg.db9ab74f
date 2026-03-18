@@ -62,8 +62,6 @@ class HTTPRecords:
 
         if initiator.id not in self.initiators:
             self.initiators[initiator.id] = initiator
-        new_record = HTTP1Record(initiator.id, group.id)
-        new_record.url = url
         new_record.exception = exception
         self.requests[new_record.id] = new_record
         return new_record
@@ -77,7 +75,9 @@ class HTTPRecords:
         self.current_group = group.id
 
     @property
-    def ignore(self) -> tuple[tuple[str, int], ...]:
+    @property
+    def ignore(self) ->tuple[tuple[str, int], ...]:
+        """TODO: Implement this function"""
         return self._ignore
 
     @ignore.setter
