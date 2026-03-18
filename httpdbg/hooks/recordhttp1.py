@@ -51,11 +51,11 @@ class HTTP1RecordReqResp(HTTPRecordReqResp):
             content_length = self.get_header("Content-Length")
 
             if content_length:
-                rawdata = rawcontent[: min(len(rawcontent), int(content_length))]
+                pass
             elif "chunked" in self.get_header("Transfer-Encoding", "").lower():
                 rawdata = chunked_to_bytes(rawcontent)
             else:
-                rawdata = rawcontent
+                pass
 
         return rawdata
 
