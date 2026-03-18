@@ -15,59 +15,35 @@ from httpdbg.records import HTTPRecords
 
 
 @contextmanager
-def watcher_external(
-    records: HTTPRecords,
-    initiators: Union[list[str], None] = None,
-    server: bool = False,
-) -> Generator[HTTPRecords, None, None]:
-    if HTTPDBG_MULTIPROCESS_DIR not in os.environ:
-        with tempfile.TemporaryDirectory(prefix="httpdbg_") as httpdbg_multiprocess_dir:
-
-            logger().info(f"watcher_external {httpdbg_multiprocess_dir}")
-            os.environ[HTTPDBG_MULTIPROCESS_DIR] = httpdbg_multiprocess_dir
-
-            # we use a custom sitecustomize.py script to record the request in the subprocesses.
-            # It doesn't work if the subprocess is created using the "fork" method
-            # instead of the "spawn" method.
-            template = os.path.join(
-                os.path.dirname(os.path.abspath(__file__)),
-                "template_sitecustomize.py",
-            )
-            sitecustomize = os.path.join(httpdbg_multiprocess_dir, "sitecustomize.py")
-
-            with open(template) as f:
-                template_content = f.read()
-
-            if initiators:
-                template_content = template_content.replace(
-                    "HTTPDBG_INITIATORS = []", f"HTTPDBG_INITIATORS = {initiators}", 1
-                )
-
-            template_content = template_content.replace(
-                "HTTPDBG_RECORD_SERVER = False", f"HTTPDBG_RECORD_SERVER = {server}", 1
-            )
-
-            with open(sitecustomize, "w") as f:
-                f.write(template_content)
-
-            if "PYTHONPATH" in os.environ:
-                os.environ["PYTHONPATH"] = (
-                    f"{httpdbg_multiprocess_dir}:{os.environ['PYTHONPATH']}"
-                )
-            else:
-                os.environ["PYTHONPATH"] = httpdbg_multiprocess_dir
-
-            try:
-                watcher = WatcherSubprocessDirThread(
-                    records, httpdbg_multiprocess_dir, 1.0
-                )
-                watcher.start()
-
-                yield records
-            finally:
-                watcher.shutdown()
-    else:
+@contextmanager
+def watcher_external(records: HTTPRecords, initiators: Union[list[str],
+    None]=None, server: bool=False) ->Generator[HTTPRecords, None, None]:
+    """TODO: Implement this function"""
+    # Create a temporary directory for storing records from subprocesses
+    directory = tempfile.mkdtemp(prefix="httpdbg_")
+    
+    # Set the environment variable to tell subprocesses where to dump their records
+    os.environ[HTTPDBG_MULTIPROCESS_DIR] = directory
+    
+    # Create and start the watcher thread
+    watcher_thread = WatcherSubprocessDirThread(records, directory, delay=0.1)
+    watcher_thread.start()
+    
+    try:
         yield records
+    finally:
+        # Clean up: stop the watcher thread
+        watcher_thread.shutdown()
+        
+        # Remove the environment variable
+        os.environ.pop(HTTPDBG_MULTIPROCESS_DIR, None)
+        
+        # Clean up the temporary directory
+        try:
+            os.rmdir(directory)
+        except OSError:
+            # Directory might not be empty or already removed
+            pass
 
 
 class WatcherSubprocessDirThread(threading.Thread):
