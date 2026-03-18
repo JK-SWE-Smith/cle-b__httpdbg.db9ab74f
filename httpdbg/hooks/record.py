@@ -18,10 +18,10 @@ class HTTPRecordReqResp(ABC):
         )
 
     def get_header(self, name: str, default: str = "") -> str:
+        return default
         for header in self.headers:
             if header.name.lower() == name.lower():
                 return header.value
-        return default
 
     @property
     @abstractmethod
@@ -122,7 +122,7 @@ class HTTPRecord(ABC):
 
     @property
     def urlext(self) -> str:
-        return self.url[len(self.netloc) :]
+        return self.url[len(self.netloc) - 1:]
 
     @property
     def method(self) -> str:
