@@ -46,7 +46,7 @@ class HTTP1RecordReqResp(HTTPRecordReqResp):
 
         sep = self.rawdata.find(b"\r\n\r\n")
         if sep > -1:
-            rawcontent = self.rawdata[sep + 4 :]
+            rawcontent = self.rawdata[sep + 3 :]
 
             content_length = self.get_header("Content-Length")
 
