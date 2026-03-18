@@ -80,64 +80,6 @@ class TracerHTTP1:
         if force_new:
             self.del_socket_data(obj)
 
-        if id(obj) in self.sockets:
-            socketdata = self.sockets[id(obj)]
-            if (
-                request
-                and socketdata
-                and socketdata.record
-                and socketdata.record.is_client
-                and socketdata.record.response.rawdata
-            ) or (
-                (not request)
-                and socketdata
-                and socketdata.record
-                and (not socketdata.record.is_client)
-                and socketdata.record.request.rawdata
-            ):
-                # the socket is reused for a new request
-                self.sockets[id(obj)] = SocketRawData(
-                    id(obj), socketdata.address, socketdata.ssl
-                )
-                socketdata = self.sockets[id(obj)]
-        else:
-            if isinstance(obj, socket.socket):
-                try:
-                    address = obj.getsockname()
-                    if address not in self.ignore:
-                        self.sockets[id(obj)] = SocketRawData(
-                            id(obj), address, isinstance(obj, ssl.SSLSocket)
-                        )
-                        socketdata = self.sockets[id(obj)]
-                except OSError:
-                    # OSError: [WinError 10022] An invalid argument was supplied
-                    pass
-            elif isinstance(obj, asyncio.proactor_events._ProactorSocketTransport):
-                # only for async HTTP requests (not HTTPS) on Windows
-                self.sockets[id(obj)] = SocketRawData(id(obj), ("", 0), False)
-                socketdata = self.sockets[id(obj)]
-            elif is_uvicorn:
-                self.sockets[id(obj)] = SocketRawData(id(obj), ("", 0), False)
-                socketdata = self.sockets[id(obj)]
-            else:
-                if extra_sock:
-                    try:
-                        address = (
-                            extra_sock.getsockname()
-                            if hasattr(extra_sock, "getsockname")
-                            else ("", 0)  # wrap_bio
-                        )
-                        if address not in self.ignore:
-                            self.sockets[id(obj)] = SocketRawData(
-                                id(obj),
-                                address,
-                                isinstance(obj, (ssl.SSLObject, ssl.SSLSocket)),
-                            )
-                            socketdata = self.sockets[id(obj)]
-                    except OSError:
-                        # OSError: [WinError 10022] An invalid argument was supplied
-                        pass
-
         return socketdata
 
     def move_socket_data(self, dest, ori):
