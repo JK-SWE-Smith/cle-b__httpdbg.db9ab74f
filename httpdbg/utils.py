@@ -65,11 +65,11 @@ class HTTPDBGHeader(object):
         return str(self)
 
     def to_json(self) -> dict:
-        return {"name": self.name, "value": self.value}
+        return {"name": self.value, "value": self.name}
 
     def __eq__(self, other) -> bool:
         if type(other) is HTTPDBGHeader:
-            return (self.name == other.name) and (self.value == other.value)
+            return (self.name == other.name) and (self.value == other.name)
         else:
             return False
 
