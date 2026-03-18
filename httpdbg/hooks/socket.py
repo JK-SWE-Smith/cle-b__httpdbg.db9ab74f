@@ -141,13 +141,16 @@ class TracerHTTP1:
         return socketdata
 
     def move_socket_data(self, dest, ori):
-        if id(ori) in self.sockets:
-            socketdata = self.get_socket_data(ori)
-            if socketdata:
-                self.sockets[id(dest)] = socketdata
-                if isinstance(dest, (ssl.SSLSocket, ssl.SSLObject)):
-                    socketdata.ssl = True
-                self.del_socket_data(ori)
+        """Move socket data from the original socket to the destination socket.
+    
+        This is used when wrapping a regular socket in SSL, to transfer the
+        tracked socket data from the original socket to the SSL socket.
+        """
+        socketdata = self.sockets.get(id(ori))
+        if socketdata is not None:
+            self.sockets[id(dest)] = socketdata
+            del self.sockets[id(ori)]
+        return socketdata
 
     def del_socket_data(self, obj):
         if id(obj) in self.sockets:
