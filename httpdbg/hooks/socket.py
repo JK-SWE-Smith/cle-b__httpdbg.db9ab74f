@@ -393,8 +393,6 @@ def set_hook_for_socket_recv(records: HTTPRecords, method: Callable):
 
         if socketdata:
             if socketdata.record:
-                socketdata.record.receive_data(buffer)
-            else:
                 socketdata.rawdata += buffer
                 http_detected = socketdata.http_detected()
                 if http_detected:
@@ -428,6 +426,8 @@ def set_hook_for_socket_recv(records: HTTPRecords, method: Callable):
                             records.requests[socketdata.record.id] = socketdata.record
                 elif http_detected is False:  # if None, there is nothing to do
                     records._tracerhttp1.mark_as_not_a_http_request(self)
+            else:
+                socketdata.record.receive_data(buffer)
 
         return buffer
 
