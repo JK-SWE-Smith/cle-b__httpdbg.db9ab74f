@@ -310,39 +310,24 @@ def httpdbg_tag(records: "HTTPRecords", tag: str) -> Generator[None, None, None]
 
 
 @contextmanager
-def httpdbg_group(
-    records: "HTTPRecords",
-    label: str,
-    full_label: str,
-    update: bool = False,
-    updatable: bool = True,
-) -> Generator[Group, None, None]:
-
-    if records.current_group is None:
-        group_already_set = False
-        logger().info("httpdbg_group (new)")
-        group = Group(label, full_label, updatable=updatable)
-        records.add_group(group)
+def httpdbg_group(records: 'HTTPRecords', label: str, full_label: str,
+    update: bool=False, updatable: bool=True) ->Generator[Group, None, None]:
+    """TODO: Implement this function"""
+    # Check if group with this label already exists
+    if hasattr(records, 'groups') and label in records.groups:
+        group = records.groups[label]
+        # If update is True and group is updatable, update the full_label
+        if update and group.updatable:
+            group.full_label = full_label
     else:
-        group_already_set = True
-        group = records.groups[records.current_group]
-
-    if update and group.updatable:
-        # Update the label and full_label of an existing group, in case of endpoint.
-        group.label = label
-        group.full_label = full_label
-    try:
-        logger().info(
-            f"httpdbg_group {group} group_id={records.current_group} label={label} full_label={full_label}"
-        )
-        yield group
-    except Exception:
-        if not group_already_set:
-            records.current_group = None
-        raise
-
-    if not group_already_set:
-        records.current_group = None
+        # Create a new group
+        group = Group(label, full_label, updatable)
+        # Add to records
+        if not hasattr(records, 'groups'):
+            records.groups = {}
+        records.groups[label] = group
+    
+    yield group
 
 
 @contextmanager
