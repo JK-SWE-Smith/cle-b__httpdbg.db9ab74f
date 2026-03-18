@@ -102,18 +102,13 @@ def set_hook_fastapi_app(records: HTTPRecords, method: Callable):
     return hook
 
 
-def set_hook_fastapi_routing_get_request_handler(
-    records: HTTPRecords, method: Callable
-):
+def set_hook_fastapi_routing_get_request_handler(records: HTTPRecords,
+    method: Callable):
 
     @wraps(method)
-    def hook(*args, **kwargs):
-
-        app = method(*args, **kwargs)
-
-        app = decorate(records, app, set_hook_fastapi_app)
-
-        return app
+    async def hook(*args, **kwargs):
+        ret = await method(*args, **kwargs)
+        return set_hook_fastapi_app(records, ret)
 
     return hook
 
