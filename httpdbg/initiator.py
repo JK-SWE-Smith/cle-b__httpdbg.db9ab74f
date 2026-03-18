@@ -346,23 +346,19 @@ def httpdbg_group(
 
 
 @contextmanager
-def httpdbg_endpoint(
-    records: "HTTPRecords", original_method: Callable, *args, **kwargs
-) -> Generator[Union[Group, None], None, None]:
-
-    filename = inspect.getsourcefile(original_method)
-    if filename:
-        _, lineno = inspect.getsourcelines(original_method)
-        instruction, s_stack, _ = extract_short_stack_from_file(filename, lineno)
-        full_label = (
-            f'File "{filename}", line {lineno}, in {original_method.__name__}\n'
-        )
-        full_label += s_stack
-        full_label += "----------\n" + construct_call_str(
-            original_method, *args, **kwargs
-        )
-
-        with httpdbg_group(records, instruction, full_label, update=True) as group:
-            yield group
-    else:
-        yield None
+@contextmanager
+def httpdbg_endpoint(records: 'HTTPRecords', original_method: Callable, *args, **kwargs) -> Generator[Union[Group, None], None, None]:
+    """Context manager for HTTP endpoint tracking."""
+    # Get the method name for the label
+    str_name = (
+        f"{original_method.__name__}" if hasattr(original_method, "__name__") else "***"
+    )
+    
+    # Construct the full call string for full_label
+    full_label = construct_call_str(original_method, *args, **kwargs)
+    
+    # Use httpdbg_group with update=True to update existing group if it exists
+    with httpdbg_group(
+        records, str_name, full_label, update=True, updatable=True
+    ) as group:
+        yield group
