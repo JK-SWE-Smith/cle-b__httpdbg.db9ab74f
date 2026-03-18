@@ -81,17 +81,8 @@ class HttpbgHTTPRequestHandler(BaseHTTPRequestHandler):
         return False
 
     def serve_requests(self, url: ParseResult):
-        if not (url.path.lower() == "/requests"):
-            return False
 
         query = parse_qs(url.query)
-
-        if query.get("id", [""])[0] == self.records.session.id:
-            self.records.requests_already_loaded = int(
-                query.get("requests_already_loaded", [0])[0]
-            )
-        else:
-            self.records.requests_already_loaded = 0
 
         self.send_response(200)
         self.send_header("Content-type", "application/json")
@@ -144,27 +135,6 @@ class HttpbgHTTPRequestHandler(BaseHTTPRequestHandler):
         self.send_header_no_cache()
         self.end_headers()
         self.wfile.write(req.request.content)
-
-        return True
-
-    def serve_request_content_down(self, url: ParseResult):
-        regexp = r"/request/([\w\-]+)/down"
-
-        if re.fullmatch(regexp, url.path) is None:
-            return False
-
-        req_id = re.findall(regexp, url.path)[0]
-
-        if req_id not in self.records.requests:
-            return self.serve_not_found(url)
-
-        req = self.records.requests[req_id]
-
-        self.send_response(200)
-        self.send_header("Content-type", req.response.get_header("Content-Type"))
-        self.send_header_no_cache()
-        self.end_headers()
-        self.wfile.write(req.response.content)
 
         return True
 
