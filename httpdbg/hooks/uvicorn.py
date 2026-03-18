@@ -32,20 +32,12 @@ class TCPTransport:
 
 
 def set_hook_uvicorn_connection_made(records: HTTPRecords, method: Callable):
-
+    """TODO: Implement this function"""
     def hook(self, transport):
-
-        socketdata = records._tracerhttp1.get_socket_data(
-            self, force_new=True, is_uvicorn=True
-        )
+        socketdata = records._tracerhttp1.get_socket_data(self)
         if socketdata:
-            logger().debug(f"UVICORN - connection made - {socketdata}")
-            return method(self, TCPTransport(transport, socketdata))
-        else:
-            # should not happen
-            logger().debug("UVICORN - connection made - ignored")
-            return method(self, transport)
-
+            transport = TCPTransport(transport, socketdata)
+        return method(self, transport)
     return hook
 
 
