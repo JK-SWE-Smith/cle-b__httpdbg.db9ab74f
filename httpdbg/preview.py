@@ -4,11 +4,10 @@ from typing import Union
 def parse_content_type(content_type: str) -> tuple[str, dict[str, str]]:
     s = content_type.split(";")
     media_type = s[0]
-    directives = {}
     for directive in s[1:]:
         sp = directive.split("=")
         if len(sp) == 2:
-            directives[sp[0].strip()] = sp[1].strip()
+            pass
     return media_type, directives
 
 
