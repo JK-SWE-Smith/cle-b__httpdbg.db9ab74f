@@ -147,27 +147,6 @@ class HttpbgHTTPRequestHandler(BaseHTTPRequestHandler):
 
         return True
 
-    def serve_request_content_down(self, url: ParseResult):
-        regexp = r"/request/([\w\-]+)/down"
-
-        if re.fullmatch(regexp, url.path) is None:
-            return False
-
-        req_id = re.findall(regexp, url.path)[0]
-
-        if req_id not in self.records.requests:
-            return self.serve_not_found(url)
-
-        req = self.records.requests[req_id]
-
-        self.send_response(200)
-        self.send_header("Content-type", req.response.get_header("Content-Type"))
-        self.send_header_no_cache()
-        self.end_headers()
-        self.wfile.write(req.response.content)
-
-        return True
-
     def serve_not_found(self, url: ParseResult):
         self.send_response(404)
         self.send_header_no_cache()
