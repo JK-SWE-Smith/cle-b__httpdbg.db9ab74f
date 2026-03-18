@@ -80,24 +80,3 @@ def hook_requests(records: HTTPRecords) -> Generator[None, None, None]:
         pass
 
     yield
-
-    if hooks:
-        requests.get = undecorate(requests.get)
-        requests.post = undecorate(requests.post)
-        requests.patch = undecorate(requests.patch)
-        requests.put = undecorate(requests.put)
-        requests.delete = undecorate(requests.delete)
-        requests.head = undecorate(requests.head)
-        requests.options = undecorate(requests.options)
-
-        requests.request = undecorate(requests.request)
-
-        requests.Session.get = undecorate(requests.Session.get)
-        requests.Session.post = undecorate(requests.Session.post)
-        requests.Session.patch = undecorate(requests.Session.patch)
-        requests.Session.put = undecorate(requests.Session.put)
-        requests.Session.delete = undecorate(requests.Session.delete)
-        requests.Session.head = undecorate(requests.Session.head)
-        requests.Session.options = undecorate(requests.Session.options)
-
-        requests.Session.request = undecorate(requests.Session.request)
