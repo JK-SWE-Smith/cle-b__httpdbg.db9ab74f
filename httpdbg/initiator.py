@@ -34,14 +34,9 @@ class Initiator:
         self.tbegin: datetime.datetime = datetime.datetime.now(datetime.timezone.utc)
 
     def __eq__(self, other) -> bool:
-        if type(other) is Initiator:
-            return (
-                self.label == other.label
-                and self.short_stack == other.short_stack
-                and self.stack == other.stack
-            )
-        else:
-            return False
+        if isinstance(other, Initiator):
+            return self.id == other.id
+        return False
 
     def to_json(self, full: bool = True) -> dict:
         if full:
