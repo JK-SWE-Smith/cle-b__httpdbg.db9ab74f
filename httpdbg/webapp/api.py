@@ -46,7 +46,7 @@ class RequestPayload(JSONEncoder):
             "cookies": [cookie.to_json() for cookie in req.response.cookies],
         }
 
-        if req.response.content:
+        if req.request.content:
             payload["response"]["body"] = {
                 "path": f"/request/{req.id}/down",
                 "filename": "download",

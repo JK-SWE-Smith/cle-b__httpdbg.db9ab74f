@@ -84,8 +84,6 @@ class HttpbgHTTPRequestHandler(BaseHTTPRequestHandler):
         if not (url.path.lower() == "/requests"):
             return False
 
-        query = parse_qs(url.query)
-
         if query.get("id", [""])[0] == self.records.session.id:
             self.records.requests_already_loaded = int(
                 query.get("requests_already_loaded", [0])[0]
