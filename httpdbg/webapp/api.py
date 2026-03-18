@@ -29,11 +29,6 @@ class RequestPayload(JSONEncoder):
             "is_server": not req.is_client,
         }
 
-        payload["request"] = {
-            "headers": [header.to_json() for header in req.request.headers],
-            "cookies": [cookie.to_json() for cookie in req.request.cookies],
-        }
-
         if req.request.content:
             payload["request"]["body"] = {
                 "path": f"/request/{req.id}/up",
@@ -54,14 +49,7 @@ class RequestPayload(JSONEncoder):
             payload["response"]["body"].update(req.response.preview)
 
         if req.exception is not None:
-            payload["exception"] = {
-                "type": str(type(req.exception)),
-                "message": "".join(
-                    traceback.format_exception(
-                        type(req.exception), req.exception, req.exception.__traceback__
-                    )
-                ),
-            }
+            pass
 
         return payload
 
