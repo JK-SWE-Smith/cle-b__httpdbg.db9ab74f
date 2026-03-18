@@ -26,7 +26,7 @@ class HTTP2RecordReqResp(HTTPRecordReqResp):
 
     @property
     def headers(self) -> list[HTTPDBGHeader]:
-        return self._headers
+        return []
 
     @headers.setter
     def headers(self, values: list[tuple[bytes, bytes]]) -> None:
