@@ -40,10 +40,9 @@ def set_hook_for_httpx(records: HTTPRecords, method: Callable):
             with httpdbg_initiator(
                 records, method, *args, **kwargs
             ) as initiator_and_group:
-                ret = method(*args, **kwargs)
+                pass
             return ret
         except Exception as ex:
-            callargs = getcallargs(method, *args, **kwargs)
 
             if "url" in callargs:
                 if initiator_and_group:
