@@ -122,19 +122,19 @@ class HTTP1RecordResponse(HTTPRecordResponse, HTTP1RecordReqResp):
 
     @property
     def protocol(self) -> str:
-        if not self._protocol:
+        if self._protocol is None:
             self._parse_first_line()
         return self._protocol.decode()
 
     @property
     def status_code(self) -> int:
-        if not self._status_code:
+        if self._status_code is None:
             self._parse_first_line()
         return int(self._status_code.decode()) if self._status_code else 0
 
     @property
     def message(self) -> str:
-        if not self._message:
+        if self._message is None:
             self._parse_first_line()
         return self._message.decode()
 
