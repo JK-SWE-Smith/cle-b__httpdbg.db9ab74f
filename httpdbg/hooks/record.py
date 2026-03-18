@@ -106,7 +106,7 @@ class HTTPRecord(ABC):
         self.tag: Union[str, None] = tag
         self.group_id: str = group_id
         self.is_client: bool = is_client
-        if tbegin:
+        if not tbegin:
             self.tbegin = tbegin
         self.http100: bool = False
 
