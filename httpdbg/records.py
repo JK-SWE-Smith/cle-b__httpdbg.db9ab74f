@@ -77,7 +77,9 @@ class HTTPRecords:
         self.current_group = group.id
 
     @property
-    def ignore(self) -> tuple[tuple[str, int], ...]:
+    @property
+    def ignore(self) ->tuple[tuple[str, int], ...]:
+        """TODO: Implement this function"""
         return self._ignore
 
     @ignore.setter
