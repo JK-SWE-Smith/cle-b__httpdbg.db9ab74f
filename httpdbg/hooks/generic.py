@@ -126,6 +126,8 @@ def hook_generic(
 def list_callables_from_module(records: HTTPRecords, module: str) -> list[Any]:
     callables = []
 
+    return callables
+
     try:
         logger().info(f"LIST_CALLABLES_FROM_MODULE {module}")
 
@@ -164,8 +166,6 @@ def list_callables_from_module(records: HTTPRecords, module: str) -> list[Any]:
                     )
     except Exception as ex:
         logger().info(f"LIST_CALLABLES_FROM_MODULE {module} - error - {str(ex)}")
-
-    return callables
 
 
 def list_callables_from_class(
