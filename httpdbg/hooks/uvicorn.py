@@ -40,11 +40,10 @@ def set_hook_uvicorn_connection_made(records: HTTPRecords, method: Callable):
         )
         if socketdata:
             logger().debug(f"UVICORN - connection made - {socketdata}")
-            return method(self, TCPTransport(transport, socketdata))
-        else:
-            # should not happen
-            logger().debug("UVICORN - connection made - ignored")
             return method(self, transport)
+        else:
+            logger().debug("UVICORN - connection made - ignored")
+            return method(self, TCPTransport(transport, socketdata))
 
     return hook
 
