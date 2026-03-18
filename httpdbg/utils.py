@@ -45,8 +45,8 @@ class HTTPDBGCookie(object):
                 (self.name == other.name)
                 and (self.value == other.value)
                 and (
-                    sorted(self.attributes, key=lambda x: x.get("name"))
-                    == sorted(other.attributes, key=lambda x: x.get("name"))
+                    set(self.attributes)
+                    == set(other.attributes)
                 )
             )
         else:
