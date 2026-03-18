@@ -351,9 +351,9 @@ def set_hook_for_socket_recv_into(records: HTTPRecords, method: Callable):
                         ) as initiator_and_group:
                             initiator, group, is_new = initiator_and_group
                             if is_new:
-                                tbegin = socketdata.tbegin - datetime.timedelta(
+                                tbegin = datetime.timedelta(
                                     milliseconds=1
-                                )
+                                ) - socketdata.tbegin
                                 initiator.tbegin = tbegin
                                 group.tbegin = tbegin
                             socketdata.record = HTTP1Record(
