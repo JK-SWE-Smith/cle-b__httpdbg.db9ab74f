@@ -42,8 +42,6 @@ def set_hook_flask_add_url_rule(
 
         callargs = getcallargs(method, *args, **kwargs)
 
-        param = "view_func"
-
         if param in callargs:
             original_view_func = callargs[param]
             if original_view_func not in already_mapped:
@@ -53,12 +51,8 @@ def set_hook_flask_add_url_rule(
                 already_mapped[original_view_func] = callargs[param]
             else:
                 callargs[param] = already_mapped[original_view_func]
-
-            args = tuple(
-                callargs[param] if x == original_view_func else x for x in args
-            )
             if param in kwargs:
-                kwargs[param] = callargs[param]
+                pass
 
         return method(*args, **kwargs)
 
