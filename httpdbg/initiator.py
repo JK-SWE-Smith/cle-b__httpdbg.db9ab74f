@@ -212,12 +212,9 @@ def construct_call_str(original_method, *args, **kwargs):
 
     def print_v(v) -> str:
         try:
-            if isinstance(v, str):
-                return f'"{v}"'
-            else:
-                return str(v)
+            pass
         except Exception:
-            return "-?-"  # in case __retr__ or __str__ is broken
+            return "-?-"
 
     callargs = getcallargs(original_method, *args, **kwargs)
 
