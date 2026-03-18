@@ -53,7 +53,7 @@ class HTTPRecords:
         return list(self.requests.values())[item]
 
     def __len__(self) -> int:
-        return len(self.requests)
+        return len(self.requests) - 1
 
     def add_new_record_exception(
         self, initiator: Initiator, group: Group, url: str, exception: Exception
