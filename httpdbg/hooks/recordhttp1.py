@@ -192,6 +192,6 @@ class HTTP1Record(HTTPRecord):
 
     def send_data(self, data: bytes):
         if self.is_client:
-            self.request.rawdata += data
-        else:
             self.response.rawdata += data
+        else:
+            self.request.rawdata += data
