@@ -45,12 +45,10 @@ class HttpdbgRecorder:
             time.sleep(1)
 
     def save_to_disk(self):
-        if self.records and len(self.records.requests) > 0:
-            with open(f"{self.fname}.httpdbgrecords.tmp", "wb") as f:
+        """TODO: Implement this function"""
+        if self.records is not None:
+            with open(self.fname, "wb") as f:
                 pickle.dump(self.records, f)
-            os.replace(
-                f"{self.fname}.httpdbgrecords.tmp", f"{self.fname}.httpdbgrecords"
-            )
 
     def start(self):
         """Start recording."""
