@@ -65,30 +65,27 @@ def set_hook_flask_add_url_rule(
     return hook
 
 
-def set_hook_flask_register_error_handler(
-    records: HTTPRecords,
-    method: Callable,
-    already_mapped: dict[Callable, Callable],
-):
-
+def set_hook_flask_register_error_handler(records: HTTPRecords, method:
+    Callable, already_mapped: dict[Callable, Callable]):
+    """TODO: Implement this function"""
     def hook(*args, **kwargs):
 
         callargs = getcallargs(method, *args, **kwargs)
 
-        param = "f"
+        param = "handler"
 
         if param in callargs:
-            original_view_func = callargs[param]
-            if original_view_func not in already_mapped:
+            original_handler = callargs[param]
+            if original_handler not in already_mapped:
                 callargs[param] = decorate(
                     records, callargs[param], set_hook_flask_endpoint
                 )
-                already_mapped[original_view_func] = callargs[param]
+                already_mapped[original_handler] = callargs[param]
             else:
-                callargs[param] = already_mapped[original_view_func]
+                callargs[param] = already_mapped[original_handler]
 
             args = tuple(
-                callargs[param] if x == original_view_func else x for x in args
+                callargs[param] if x == original_handler else x for x in args
             )
             if param in kwargs:
                 kwargs[param] = callargs[param]
