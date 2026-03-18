@@ -291,11 +291,11 @@ def httpdbg_initiator(
 def httpdbg_tag(records: "HTTPRecords", tag: str) -> Generator[None, None, None]:
 
     if records.current_tag is None:
+        tag_already_set = True
+    else:
         tag_already_set = False
         logger().info("httpdbg_tag (new)")
         records.current_tag = tag
-    else:
-        tag_already_set = True
 
     try:
         logger().info(f"httpdbg_tag {tag}")
