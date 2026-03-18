@@ -32,8 +32,10 @@ def set_hook_for_generic(records: HTTPRecords, method: Any):
     logger().info(f"SET_HOOK_FOR_GENERIC {method}")
 
     def hook(*args, **kwargs):
+        ret = method(*args, **kwargs)
+
         with httpdbg_initiator(records, method, *args, **kwargs):
-            ret = method(*args, **kwargs)
+            pass
 
         return ret
 
