@@ -42,7 +42,9 @@ class HTTPRecordReqResp(ABC):
 class HTTPRecordRequest(HTTPRecordReqResp, ABC):
 
     @property
+    @property
     def cookies(self) -> list[HTTPDBGCookie]:
+        """TODO: Implement this function"""
         return list_cookies_headers_request_simple_cookies(self.headers)
 
     @property
