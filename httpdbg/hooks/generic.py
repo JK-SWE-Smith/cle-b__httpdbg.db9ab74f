@@ -123,47 +123,49 @@ def hook_generic(
                 fnc = undecorate(fnc)
 
 
-def list_callables_from_module(records: HTTPRecords, module: str) -> list[Any]:
+def list_callables_from_module(records: HTTPRecords, module: str) ->list[Any]:
+    """TODO: Implement this function"""
+    import sys
+
     callables = []
 
-    try:
-        logger().info(f"LIST_CALLABLES_FROM_MODULE {module}")
+    # Get the module from sys.modules
+    if module not in sys.modules:
+        return callables
 
-        imported_module = importlib.import_module(module)
+    imported_module = sys.modules[module]
 
-        for name in imported_module.__dict__.keys():
-            # hook must be applied only on function/method defined in the current module (not imported)
-            from_module = getattr(imported_module.__dict__[name], "__module__", "")
-            if from_module and from_module.startswith(module):
-                # a coroutine is a function so this condition must be checked first
-                if inspect.iscoroutinefunction(imported_module.__dict__[name]):
-                    imported_module.__dict__[name] = decorate(
-                        records,
-                        imported_module.__dict__[name],
-                        set_hook_for_generic_async,
-                    )
-                    callables.append(imported_module.__dict__[name])
+    # Iterate through the module's dictionary
+    for name in dir(imported_module):
+        if name.startswith("_"):
+            continue
 
-                elif inspect.isfunction(imported_module.__dict__[name]):
-                    if name.startswith("pytest_"):
-                        # An error occurs when executing the pytest module if a pytest hook is included in a package selected as initiator
-                        # (ex: pyhttpdbg -i package_with_conftest_that_contains_pytest_hooks -m pytest test_hello.py).
-                        # => TypeError: pytest_addoption() missing 1 required positional argument: 'parser'
-                        # To avoid it, we never add a hook on the pytest hook functions
-                        continue
-                    imported_module.__dict__[name] = decorate(
-                        records,
-                        imported_module.__dict__[name],
-                        set_hook_for_generic,
-                    )
-                    callables.append(imported_module.__dict__[name])
+        obj = getattr(imported_module, name, None)
 
-                elif inspect.isclass(imported_module.__dict__[name]):
-                    callables += list_callables_from_class(
-                        records, imported_module, module, name
-                    )
-    except Exception as ex:
-        logger().info(f"LIST_CALLABLES_FROM_MODULE {module} - error - {str(ex)}")
+        if obj is None:
+            continue
+
+        # Check if it's a class
+        if inspect.isclass(obj):
+            # Get the class's module
+            if getattr(obj, "__module__", "").startswith(module):
+                callables.extend(
+                    list_callables_from_class(records, imported_module, module, name)
+                )
+
+        # Check if it's a function
+        elif inspect.isfunction(obj):
+            if getattr(obj, "__module__", "") == module:
+                hook = decorate(records, obj, set_hook_for_generic)
+                setattr(imported_module, name, hook)
+                callables.append(hook)
+
+        # Check if it's a coroutine function (async def)
+        elif inspect.iscoroutinefunction(obj):
+            if getattr(obj, "__module__", "") == module:
+                hook = decorate(records, obj, set_hook_for_generic_async)
+                setattr(imported_module, name, hook)
+                callables.append(hook)
 
     return callables
 
