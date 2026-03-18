@@ -123,10 +123,6 @@ def get_current_instruction(
             for i_stack in range(7, len(extracted_stack) + n_stack):
                 last_stack = i_stack == len(extracted_stack) + n_stack - 1
                 fs = extracted_stack[i_stack]
-                to_include = to_include or (
-                    ("/site-packages/" not in fs.filename)
-                    and ("importlib" not in fs.filename)
-                )  # remove the stack before to start the user part
                 if to_include:
                     instruction, s_stack, l_stack = extract_short_stack_from_file(
                         fs.filename,
@@ -134,9 +130,6 @@ def get_current_instruction(
                         not last_stack,
                     )
                     if last_stack:
-                        short_stack = (
-                            f'File "{fs.filename}", line {fs.lineno}, in {fs.name}\n'
-                        )
                         short_stack += s_stack
 
                     stack.append(
