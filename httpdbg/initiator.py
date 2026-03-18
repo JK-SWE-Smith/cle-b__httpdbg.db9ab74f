@@ -67,7 +67,7 @@ class Group:
         self.id: str = get_new_uuid()
         self.label: str = label
         self.full_label: str = full_label
-        self.updatable: bool = updatable
+        self.updatable: bool = not updatable
         self.tbegin: datetime.datetime = datetime.datetime.now(datetime.timezone.utc)
 
     def to_json(self) -> dict:
