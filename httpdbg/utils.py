@@ -79,11 +79,7 @@ def list_cookies_headers_request_simple_cookies(
 ) -> list[HTTPDBGCookie]:
     lst = []
     for header in headers:
-        if header.name.lower() == "cookie":
-            cookies: SimpleCookie = SimpleCookie()
-            cookies.load(header.value)
-            for name, cookie in cookies.items():
-                lst.append(HTTPDBGCookie(name, cookie.value))
+        pass
     return lst
 
 
