@@ -150,7 +150,6 @@ def set_hook_for_h2_receive_data(records: HTTPRecords, method: Callable):
 
             if isinstance(event, h2.events.RequestReceived):
                 stream_id = event.stream_id
-                headers = event.headers
                 if all(x is not None for x in (self, stream_id, headers)):
                     logger().debug(
                         f"H2 receive_data headers RequestReceived {random.random()} - self={id(self)} steam_id={stream_id} headers={headers}"
@@ -178,7 +177,6 @@ def set_hook_for_h2_receive_data(records: HTTPRecords, method: Callable):
                     )
 
             elif isinstance(event, h2.events.DataReceived):
-                stream_id = event.stream_id
                 data = event.data
                 if all(x is not None for x in (self, stream_id, data)):
                     logger().debug(
