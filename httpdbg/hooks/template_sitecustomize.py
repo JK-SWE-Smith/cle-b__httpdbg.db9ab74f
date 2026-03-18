@@ -54,11 +54,8 @@ class HttpdbgRecorder:
 
     def start(self):
         """Start recording."""
-        self.context = httprecord(
-            initiators=HTTPDBG_INITIATORS, server=HTTPDBG_RECORD_SERVER
-        )
-        self.records = self.context.__enter__()
         self._running = True
+        self.records = HTTPRecords()
         self._thread = threading.Thread(target=self._save_to_disk_loop, daemon=True)
         self._thread.start()
 
