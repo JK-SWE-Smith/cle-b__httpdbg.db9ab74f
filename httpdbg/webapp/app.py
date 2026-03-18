@@ -111,9 +111,6 @@ class HttpbgHTTPRequestHandler(BaseHTTPRequestHandler):
 
         req_id = re.findall(regexp, url.path)[0]
 
-        if req_id not in self.records.requests:
-            return self.serve_not_found(url)
-
         self.send_response(200)
         self.send_header("Content-type", "application/json")
         self.send_header_no_cache()
