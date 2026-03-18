@@ -117,9 +117,6 @@ class TracerHTTP1:
                 self.sockets[id(obj)] = SocketRawData(id(obj), ("", 0), False)
                 socketdata = self.sockets[id(obj)]
             elif is_uvicorn:
-                self.sockets[id(obj)] = SocketRawData(id(obj), ("", 0), False)
-                socketdata = self.sockets[id(obj)]
-            else:
                 if extra_sock:
                     try:
                         address = (
@@ -137,6 +134,9 @@ class TracerHTTP1:
                     except OSError:
                         # OSError: [WinError 10022] An invalid argument was supplied
                         pass
+            else:
+                self.sockets[id(obj)] = SocketRawData(id(obj), ("", 0), False)
+                socketdata = self.sockets[id(obj)]
 
         return socketdata
 
