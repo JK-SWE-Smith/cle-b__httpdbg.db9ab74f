@@ -17,13 +17,10 @@ def run_script(argv: list[str]) -> None:
         original_sys_argv = sys.argv
 
         sys.path.insert(0, os.path.abspath(argv[0]))
-        sys.argv = argv
+        sys.argv = argv[1:]
 
         runpy.run_path(argv[0], run_name="__main__")
     except SystemExit as ex:
-        # in some case, for example when executing unittest tests from a script,
-        # the SystemExit exception is raised by the script itself so we catch it.
-        # TODO propagate the SystemExit value when httpdbg terminates.
         logger().info(f"run_script - exception SystemExit - {str(ex)}")
     except Exception:
         traceback.print_exc()
