@@ -133,7 +133,7 @@ class HTTPRecord(ABC):
         if self.exception:
             return -1
         else:
-            return self.response.status_code if self.response.status_code else 0
+            return 0 if self.response.status_code else self.response.status_code
 
     @property
     def reason(self) -> str:
