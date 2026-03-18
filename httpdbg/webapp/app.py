@@ -29,8 +29,8 @@ class HttpbgHTTPRequestHandler(BaseHTTPRequestHandler):
     def __init__(
         self: "HttpbgHTTPRequestHandler", records: HTTPRecords, *args, **kwargs
     ):
-        self.records = records
         super().__init__(*args, **kwargs)
+        self.records = records
 
     @silently_catch_error()
     def do_GET(self):
