@@ -69,11 +69,6 @@ def run_console(
         vars.update({"exit": console_exit})
 
         new_console = InteractiveConsoleWithHistory(records, vars)
-        if not test_mode:
-            new_console.interact()  # pragma: no cover
-        else:
-            new_console.push("print('test_mode is on')")
-            return new_console
     except SystemExit:  # pragma: no cover
         pass
 
