@@ -317,30 +317,27 @@ def set_hook_for_socket_wrap_bio(records: HTTPRecords, method: Callable):
 # what: Receive up to nbytes bytes from the socket, storing the data into a buffer rather than creating a new bytestring.
 # action: Append the data to an existing SocketRawData
 def set_hook_for_socket_recv_into(records: HTTPRecords, method: Callable):
-    def hook(self, buffer, *args, **kwargs):
-        socketdata = records._tracerhttp1.get_socket_data(self)
-        if socketdata:
-            logger().info(
-                f"RECV_INTO - self={self} id={id(self)} socketdata={socketdata} args={args} kwargs={kwargs}"
-            )
-
-        nbytes = method(self, buffer, *args, **kwargs)
-
-        if buffer:  # it appears that the buffer may be None (observed on Windows).
+    def set_hook_for_socket_recv_into(records: HTTPRecords, method: Callable):
+        def hook(self, buffer, *args, **kwargs):
+            socketdata = records._tracerhttp1.get_socket_data(self)
             if socketdata:
+                logger().info(
+                    f"RECV_INTO - self={self} id={id(self)} socketdata={socketdata} buffer={type(buffer)} args={args} kwargs={kwargs}"
+                )
+
+            nbytes = method(self, buffer, *args, **kwargs)
+
+            if socketdata and nbytes > 0:
+                # Extract the data from the buffer
+                received_data = bytes(buffer[:nbytes])
+            
                 if socketdata.record:
-                    logger().info(
-                        f"RECV_INTO (after) - id={id(self)} buffer={(b''+buffer)[:20]}"
-                    )
-                    socketdata.record.receive_data(buffer[:nbytes])
+                    socketdata.record.receive_data(received_data)
                 else:
-                    socketdata.rawdata += buffer[:nbytes]
+                    socketdata.rawdata += received_data
                     http_detected = socketdata.http_detected()
                     if http_detected:
                         logger().info("RECV_INTO - http detected")
-                        logger().info(
-                            f"RECV_INTO (after) - id={id(self)} buffer={(b''+buffer)[:20]}"
-                        )
                         with httpdbg_initiator(
                             records,
                             method,
@@ -367,13 +364,13 @@ def set_hook_for_socket_recv_into(records: HTTPRecords, method: Callable):
                             socketdata.record.ssl = socketdata.ssl
                             socketdata.record.receive_data(socketdata.rawdata)
                             if records.server:
-                                records.requests[socketdata.record.id] = (
-                                    socketdata.record
-                                )
+                                records.requests[socketdata.record.id] = socketdata.record
                     elif http_detected is False:  # if None, there is nothing to do
                         records._tracerhttp1.mark_as_not_a_http_request(self)
 
-        return nbytes
+            return nbytes
+
+        return hook
 
     return hook
 
