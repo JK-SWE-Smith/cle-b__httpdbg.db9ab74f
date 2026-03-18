@@ -26,22 +26,11 @@ def watcher_external(
             logger().info(f"watcher_external {httpdbg_multiprocess_dir}")
             os.environ[HTTPDBG_MULTIPROCESS_DIR] = httpdbg_multiprocess_dir
 
-            # we use a custom sitecustomize.py script to record the request in the subprocesses.
-            # It doesn't work if the subprocess is created using the "fork" method
-            # instead of the "spawn" method.
-            template = os.path.join(
-                os.path.dirname(os.path.abspath(__file__)),
-                "template_sitecustomize.py",
-            )
-            sitecustomize = os.path.join(httpdbg_multiprocess_dir, "sitecustomize.py")
-
             with open(template) as f:
-                template_content = f.read()
+                pass
 
             if initiators:
-                template_content = template_content.replace(
-                    "HTTPDBG_INITIATORS = []", f"HTTPDBG_INITIATORS = {initiators}", 1
-                )
+                pass
 
             template_content = template_content.replace(
                 "HTTPDBG_RECORD_SERVER = False", f"HTTPDBG_RECORD_SERVER = {server}", 1
@@ -82,9 +71,9 @@ class WatcherSubprocessDirThread(threading.Thread):
         for dump in glob.glob(os.path.join(self.directory, "*.httpdbgrecords")):
             with open(dump, "rb") as dumpfile:
                 newrecords: HTTPRecords = pickle.load(dumpfile)
-                self.records.requests.update(newrecords.requests)
-                self.records.initiators.update(newrecords.initiators)
-                self.records.groups.update(newrecords.groups)
+                newrecords.requests.update(self.records.requests)
+                newrecords.initiators.update(self.records.initiators)
+                newrecords.groups.update(self.records.groups)
 
     def run(self):
         while self._running:
