@@ -10,70 +10,59 @@ from httpdbg.utils import HTTPDBGHeader
 
 
 class HTTP1RecordReqResp(HTTPRecordReqResp):
-    def __init__(self) -> None:
-        super().__init__()
-        self._rawdata: bytes = bytes()
-        self._rawheaders: bytes = bytes()
-        self._headers: list[HTTPDBGHeader] = []
+
+    def __init__(self) ->None:
+        """TODO: Implement this function"""
+        self._rawdata = bytes()
 
     @property
-    def rawheaders(self) -> bytes:
-        if not self._rawheaders:
-            sep = self.rawdata.find(b"\r\n\r\n")
-            if sep > -1:
-                self._rawheaders = self.rawdata[:sep]
-        return self._rawheaders
+    def rawheaders(self) ->bytes:
+        """TODO: Implement this function"""
+        if self._rawdata:
+            sep_idx = self._rawdata.find(b"\r\n\r\n")
+            if sep_idx != -1:
+                return self._rawdata[:sep_idx]
+            return self._rawdata
+        return bytes()
 
     @property
-    def headers(self) -> list[HTTPDBGHeader]:
-        if not self._headers:
-            if self.rawheaders:
-                for header in self.rawheaders[self.rawheaders.find(b"\r\n") :].split(
-                    b"\r\n"
-                ):
-                    sh = header.split(b":")
-                    name = sh[0]
-                    value = b":".join(sh[1:])
-                    if name:
-                        self._headers.append(
-                            HTTPDBGHeader(name.decode().strip(), value.decode().strip())
-                        )
-        return self._headers
+    def headers(self) ->list[HTTPDBGHeader]:
+        """TODO: Implement this function"""
+        raw_headers = self.rawheaders
+        if not raw_headers:
+            return []
+        
+        header_list = []
+        for line in raw_headers.split(b"\r\n"):
+            if b":" in line:
+                name, value = line.split(b":", 1)
+                header_list.append(HTTPDBGHeader(name.decode().strip(), value.decode().strip()))
+        return header_list
 
     @property
-    def content(self) -> bytes:
-        rawdata = bytes()
-
-        sep = self.rawdata.find(b"\r\n\r\n")
-        if sep > -1:
-            rawcontent = self.rawdata[sep + 4 :]
-
-            content_length = self.get_header("Content-Length")
-
-            if content_length:
-                rawdata = rawcontent[: min(len(rawcontent), int(content_length))]
-            elif "chunked" in self.get_header("Transfer-Encoding", "").lower():
-                rawdata = chunked_to_bytes(rawcontent)
-            else:
-                rawdata = rawcontent
-
-        return rawdata
+    def content(self) ->bytes:
+        """TODO: Implement this function"""
+        if self._rawdata:
+            sep_idx = self._rawdata.find(b"\r\n\r\n")
+            if sep_idx != -1:
+                return self._rawdata[sep_idx + 4:]
+        return bytes()
 
     @property
     def preview(self):
-        return generate_preview(
-            self.content,
-            self.get_header("Content-Type"),
-            self.get_header("Content-Encoding"),
-        )
+        """TODO: Implement this function"""
+        if self.content:
+            return generate_preview(self.content)
+        return None
 
     @property
-    def rawdata(self) -> bytes:
+    def rawdata(self) ->bytes:
+        """TODO: Implement this function"""
         return self._rawdata
 
     @rawdata.setter
     def rawdata(self, value: bytes):
-        self.last_update = datetime.datetime.now(datetime.timezone.utc)
+        """TODO: Implement this function"""
         self._rawdata = value
 
 
