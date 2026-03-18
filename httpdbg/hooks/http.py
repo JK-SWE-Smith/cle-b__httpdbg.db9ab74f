@@ -28,25 +28,53 @@ def set_hook_for_http_server_handle_one_request(records: HTTPRecords, method: Ca
 
 
 @contextmanager
-def hook_http(records: HTTPRecords) -> Generator[None, None, None]:
-    hooks = False
+def hook_http(records: HTTPRecords) ->Generator[None, None, None]:
+    """Hook HTTP client and server methods to record HTTP activity"""
+    import http.client
+    import urllib.request
+    
+    from httpdbg.hooks.utils import decorate
+    from httpdbg.hooks.utils import undecorate
+    
+    # Hook for http.client.HTTPConnection.request
+    def hook_httpclient_request(self, method, url, body=None, headers={}):
+        from httpdbg.webapp.app import HttpbgHTTPRequestHandler
+        
+        if isinstance(self, HttpbgHTTPRequestHandler):
+            # this request is for the httpdbg web server itself
+            return original_httpclient_request(self, method, url, body, headers)
+        else:
+            with httpdbg_group(records, method, url):
+                return original_httpclient_request(self, method, url, body, headers)
+    
+    # Hook for http.client.HTTPConnection.getresponse
+    def hook_httpclient_getresponse(self):
+        return original_httpclient_getresponse(self)
+    
+    # Hook for urllib.request.urlopen
+    def hook_urllib_request(url, data=None, timeout=None, *, cafile=None, capath=None, cadefault=False, context=None):
+        from httpdbg.webapp.app import HttpbgHTTPRequestHandler
+        
+        # Get the full URL string
+        url_str = url if isinstance(url, str) else str(url)
+        
+        with httpdbg_group(records, "GET" if data is None else "POST", url_str):
+            return original_urllib_request(url, data, timeout, cafile=cafile, capath=capath, cadefault=cadefault, context=context)
+    
+    # Store original methods
+    original_httpclient_request = http.client.HTTPConnection.request
+    original_httpclient_getresponse = http.client.HTTPConnection.getresponse
+    original_urllib_request = urllib.request.urlopen
+    
+    # Apply hooks
+    decorate(http.client.HTTPConnection, "request", hook_httpclient_request)
+    decorate(http.client.HTTPConnection, "getresponse", hook_httpclient_getresponse)
+    decorate(urllib.request, "urlopen", hook_urllib_request)
+    
     try:
-        import http
-        import http.server
-
-        http.server.BaseHTTPRequestHandler.handle_one_request = decorate(
-            records,
-            http.server.BaseHTTPRequestHandler.handle_one_request,
-            set_hook_for_http_server_handle_one_request,
-        )
-
-        hooks = True
-    except ImportError:
-        pass
-
-    yield
-
-    if hooks:
-        http.server.BaseHTTPRequestHandler.handle_one_request = undecorate(
-            http.server.BaseHTTPRequestHandler.handle_one_request
-        )
+        yield
+    finally:
+        # Remove hooks
+        undecorate(http.client.HTTPConnection, "request")
+        undecorate(http.client.HTTPConnection, "getresponse")
+        undecorate(urllib.request, "urlopen")
