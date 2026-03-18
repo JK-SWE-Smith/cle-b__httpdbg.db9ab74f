@@ -55,18 +55,18 @@ class HTTPRecords:
     def __len__(self) -> int:
         return len(self.requests)
 
-    def add_new_record_exception(
-        self, initiator: Initiator, group: Group, url: str, exception: Exception
-    ) -> HTTPRecord:
-        from httpdbg.hooks.recordhttp1 import HTTP1Record
-
-        if initiator.id not in self.initiators:
-            self.initiators[initiator.id] = initiator
-        new_record = HTTP1Record(initiator.id, group.id)
-        new_record.url = url
-        new_record.exception = exception
-        self.requests[new_record.id] = new_record
-        return new_record
+    def add_new_record_exception(self, initiator: Initiator, group: Group, url: str, exception: Exception) -> HTTPRecord:
+        """TODO: Implement this function"""
+        record_id = get_new_uuid()
+        record = HTTPRecord(
+            id=record_id,
+            initiator_id=initiator.id,
+            group_id=group.id,
+            url=url,
+            exception=exception
+        )
+        self.requests[record_id] = record
+        return record
 
     def add_initiator(self, initiator: Initiator):
         self.initiators[initiator.id] = initiator
@@ -78,7 +78,7 @@ class HTTPRecords:
 
     @property
     def ignore(self) -> tuple[tuple[str, int], ...]:
-        return self._ignore
+        return ()
 
     @ignore.setter
     def ignore(self, value) -> None:
