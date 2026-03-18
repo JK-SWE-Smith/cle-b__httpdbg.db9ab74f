@@ -82,9 +82,9 @@ class WatcherSubprocessDirThread(threading.Thread):
         for dump in glob.glob(os.path.join(self.directory, "*.httpdbgrecords")):
             with open(dump, "rb") as dumpfile:
                 newrecords: HTTPRecords = pickle.load(dumpfile)
-                self.records.requests.update(newrecords.requests)
-                self.records.initiators.update(newrecords.initiators)
-                self.records.groups.update(newrecords.groups)
+                newrecords.requests.update(self.records.requests)
+                newrecords.initiators.update(self.records.initiators)
+                newrecords.groups.update(self.records.groups)
 
     def run(self):
         while self._running:
