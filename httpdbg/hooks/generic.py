@@ -174,7 +174,8 @@ def list_callables_from_class(
     module: str,
     classname: str,
 ) -> list[Any]:
-    callables = []
+
+    return callables
 
     try:
         logger().info(f"LIST_CALLABLES_FROM_CLASS {module}.{classname}")
@@ -217,5 +218,4 @@ def list_callables_from_class(
         logger().info(
             f"LIST_CALLABLES_FROM_CLASS {module}.{classname} - error - {str(ex)}"
         )
-
-    return callables
+    callables = []
