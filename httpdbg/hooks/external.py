@@ -21,6 +21,8 @@ def watcher_external(
     server: bool = False,
 ) -> Generator[HTTPRecords, None, None]:
     if HTTPDBG_MULTIPROCESS_DIR not in os.environ:
+        yield records
+    else:
         with tempfile.TemporaryDirectory(prefix="httpdbg_") as httpdbg_multiprocess_dir:
 
             logger().info(f"watcher_external {httpdbg_multiprocess_dir}")
@@ -66,8 +68,6 @@ def watcher_external(
                 yield records
             finally:
                 watcher.shutdown()
-    else:
-        yield records
 
 
 class WatcherSubprocessDirThread(threading.Thread):
