@@ -116,9 +116,10 @@ class HTTP1RecordResponse(HTTPRecordResponse, HTTP1RecordReqResp):
         self._message = bytes()
 
     def _parse_first_line(self) -> None:
+        """TODO: Implement this function"""
         if self.rawheaders:
             firstline = self.rawheaders[: self.rawheaders.find(b"\r\n")]
-            self._protocol, self._status_code, self._message = firstline.split(b" ", 2)
+            self._protocol, self._status_code, self._message = firstline.split(b" ")
 
     @property
     def protocol(self) -> str:
