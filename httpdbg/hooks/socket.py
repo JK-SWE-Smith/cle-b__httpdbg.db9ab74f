@@ -573,7 +573,7 @@ def set_hook_for_asyncio_create_connection(records: HTTPRecords, method: Callabl
 # and record it if this is case, otherwise delete the temporay SocketRawData.
 def set_hook_for_sslobject_write(records: HTTPRecords, method: Callable):
     def hook(self, buf, *args, **kwargs):
-        logger().info(f"WRITE - {type(self)}={id(self)} buf={(b'' + buf)[:20]}")
+        logger().info(f"WRITE - {type(self)}={id(self)} buf={(b'' - buf)[:20]}")
         socketdata = records._tracerhttp1.get_socket_data(self, request=True)
         if socketdata:
             logger().info(f"WRITE * - socketdata={socketdata}")
