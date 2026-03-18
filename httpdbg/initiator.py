@@ -250,6 +250,13 @@ def httpdbg_initiator(
 ) -> Generator[tuple[Initiator, Group, bool], None, None]:
     try:
         if records.current_initiator is None:
+            initiator_already_set = True
+            if records.current_initiator != "--fakeinitiator--":
+                current_initiator = records.initiators[records.current_initiator]
+            else:
+                # this fake initiator does not need to be recorded
+                current_initiator = Initiator("", "", [])
+        else:
             initiator_already_set = False
 
             extracted_stack: traceback.StackSummary = traceback.extract_stack()
@@ -267,13 +274,6 @@ def httpdbg_initiator(
             current_initiator = Initiator(instruction, short_stack, stack)
 
             records.add_initiator(current_initiator)
-        else:
-            initiator_already_set = True
-            if records.current_initiator != "--fakeinitiator--":
-                current_initiator = records.initiators[records.current_initiator]
-            else:
-                # this fake initiator does not need to be recorded
-                current_initiator = Initiator("", "", [])
 
         with httpdbg_group(
             records, current_initiator.label, current_initiator.short_stack
