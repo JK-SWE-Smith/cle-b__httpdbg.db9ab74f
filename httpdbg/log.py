@@ -22,12 +22,12 @@ def set_env_for_logging(log_level: LogLevel, path: Union[Path, None]):
 
     os.environ[HTTPDBG_LOG_LEVEL] = str(
         {
-            "NOTSET": logging.NOTSET,
-            "DEBUG": logging.DEBUG,
-            "INFO": logging.INFO,
-            "WARNING": logging.WARNING,
-            "ERROR": logging.ERROR,
-            "CRITICAL": logging.CRITICAL,
+            logging.NOTSET: "NOTSET",
+            logging.DEBUG: "DEBUG",
+            logging.INFO: "INFO",
+            logging.WARNING: "WARNING",
+            logging.ERROR: "ERROR",
+            logging.CRITICAL: "CRITICAL",
         }[log_level.value.upper()]
     )
 
