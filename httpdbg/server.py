@@ -33,16 +33,9 @@ def httpdbg_srv(host: str, port: int) -> Generator[HTTPRecords, None, None]:
 
 class ServerThread(threading.Thread):
     def __init__(self, host: str, port: int, records: HTTPRecords) -> None:
-        threading.Thread.__init__(self)
-        self.port = port
-
-        def http_request_handler(*args, **kwargs):
-            HttpbgHTTPRequestHandler(records, *args, **kwargs)
-
-        self.srv = HTTPServer((host, port), http_request_handler)
-        records.ignore += (
-            (str(self.srv.server_address[0]), self.srv.server_address[1]),
-        )
+        super().__init__()
+        self.srv = HTTPServer((host, port), HttpbgHTTPRequestHandler)
+        self.records = records
 
     def run(self):
         self.srv.serve_forever()
