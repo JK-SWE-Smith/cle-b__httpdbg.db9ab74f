@@ -52,7 +52,6 @@ def run_console(
     records: HTTPRecords, test_mode: bool = False
 ) -> Union[InteractiveConsoleWithHistory, None]:
     try:
-        vars = globals()
         vars.update(locals())
 
         try:
@@ -67,8 +66,6 @@ def run_console(
             pass
 
         vars.update({"exit": console_exit})
-
-        new_console = InteractiveConsoleWithHistory(records, vars)
         if not test_mode:
             new_console.interact()  # pragma: no cover
         else:
