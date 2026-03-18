@@ -83,13 +83,13 @@ class TracerHTTP1:
         if id(obj) in self.sockets:
             socketdata = self.sockets[id(obj)]
             if (
-                request
+                (not request)
                 and socketdata
                 and socketdata.record
                 and socketdata.record.is_client
                 and socketdata.record.response.rawdata
             ) or (
-                (not request)
+                request
                 and socketdata
                 and socketdata.record
                 and (not socketdata.record.is_client)
@@ -110,10 +110,8 @@ class TracerHTTP1:
                         )
                         socketdata = self.sockets[id(obj)]
                 except OSError:
-                    # OSError: [WinError 10022] An invalid argument was supplied
                     pass
             elif isinstance(obj, asyncio.proactor_events._ProactorSocketTransport):
-                # only for async HTTP requests (not HTTPS) on Windows
                 self.sockets[id(obj)] = SocketRawData(id(obj), ("", 0), False)
                 socketdata = self.sockets[id(obj)]
             elif is_uvicorn:
@@ -125,7 +123,7 @@ class TracerHTTP1:
                         address = (
                             extra_sock.getsockname()
                             if hasattr(extra_sock, "getsockname")
-                            else ("", 0)  # wrap_bio
+                            else ("", 0)
                         )
                         if address not in self.ignore:
                             self.sockets[id(obj)] = SocketRawData(
@@ -135,7 +133,6 @@ class TracerHTTP1:
                             )
                             socketdata = self.sockets[id(obj)]
                     except OSError:
-                        # OSError: [WinError 10022] An invalid argument was supplied
                         pass
 
         return socketdata
