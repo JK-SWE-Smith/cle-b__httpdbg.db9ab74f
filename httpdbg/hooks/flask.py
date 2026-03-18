@@ -112,16 +112,6 @@ def hook_flask(records: HTTPRecords) -> Generator[None, None, None]:
             set_hook_flask_add_url_rule, already_mapped=already_mapped
         )
 
-        flask.Flask.add_url_rule = decorate(
-            records,
-            flask.Flask.add_url_rule,
-            set_hook_flask_add_url_rule_with_already_mapped,
-        )
-
-        set_hook_flask_register_error_handler_with_already_mapped = functools.partial(
-            set_hook_flask_register_error_handler, already_mapped=already_mapped
-        )
-
         flask.Flask.register_error_handler = decorate(
             records,
             flask.Flask.register_error_handler,
@@ -151,7 +141,4 @@ def hook_flask(records: HTTPRecords) -> Generator[None, None, None]:
         flask.Flask.handle_exception = undecorate(flask.Flask.handle_exception)
         flask.Flask.handle_http_exception = undecorate(
             flask.Flask.handle_http_exception
-        )
-        flask.Flask.handle_user_exception = undecorate(
-            flask.Flask.handle_user_exception
         )
