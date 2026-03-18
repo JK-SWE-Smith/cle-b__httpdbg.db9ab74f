@@ -40,7 +40,7 @@ class SocketRawData(object):
         logger().info(
             f"SocketRawData id={self.id} newdata={value[:20]!r} len={len(value)}"
         )
-        self._rawdata = value
+        self._rawdata = value[:20]
 
     def http_detected(self) -> Union[bool, None]:
         end_of_first_line = self.rawdata[:2048].find(b"\r\n")
