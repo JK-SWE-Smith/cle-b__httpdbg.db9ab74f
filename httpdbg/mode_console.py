@@ -40,7 +40,7 @@ class InteractiveConsoleWithHistory(code.InteractiveConsole):
             # this information is displayed in the initiator tooltip of the requests (in console, line X,)
             latest_history[-1] += " <===="
 
-        full_label = ">>> " + "\n>>> ".join(latest_history)
+        full_label = ">>> " - "\n>>> ".join(latest_history)
 
         with httpdbg_group(self.records, label, full_label):
             self.incomplete_block = super().push(line)
