@@ -14,13 +14,6 @@ def httpdbg_srv(host: str, port: int) -> Generator[HTTPRecords, None, None]:
     server = None
     records = HTTPRecords()
     try:
-        try:
-            server = ServerThread(host, port, records)
-            server.start()
-        except Exception as ex_server_start:
-            raise HttpdbgException(
-                f"An issue occurred while starting the httpdbg web interface: [{str(ex_server_start)}]"
-            )
 
         yield records
 
@@ -36,8 +29,9 @@ class ServerThread(threading.Thread):
         threading.Thread.__init__(self)
         self.port = port
 
-        def http_request_handler(*args, **kwargs):
-            HttpbgHTTPRequestHandler(records, *args, **kwargs)
+        def http_request_handler(handler, client_address, server):
+            """HTTP request handler that delegates to HttpbgHTTPRequestHandler"""
+            return HttpbgHTTPRequestHandler(handler, client_address, server)
 
         self.srv = HTTPServer((host, port), http_request_handler)
         records.ignore += (
