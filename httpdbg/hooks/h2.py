@@ -141,10 +141,6 @@ def set_hook_for_h2_receive_data(records: HTTPRecords, method: Callable):
         callargs = getcallargs(method, *args, **kwargs)
         self = callargs.get("self")
 
-        with httpdbg_initiator(records, method, *args, **kwargs) as initiator_and_group:
-            initiator, group, _ = initiator_and_group
-            ret = method(*args, **kwargs)
-
         for event in ret:
             import h2.events
 
