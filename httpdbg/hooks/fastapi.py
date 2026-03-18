@@ -44,22 +44,6 @@ def set_hook_fastapi_apirouter_add_api_route(
 
         param = "endpoint"
 
-        if param in callargs:
-            original_view_func = callargs[param]
-            if original_view_func not in already_mapped:
-                callargs[param] = decorate(
-                    records, callargs[param], set_hook_fastapi_endpoint
-                )
-                already_mapped[original_view_func] = callargs[param]
-            else:
-                callargs[param] = already_mapped[original_view_func]
-
-            args = tuple(
-                callargs[param] if x == original_view_func else x for x in args
-            )
-            if param in kwargs:
-                kwargs[param] = callargs[param]
-
         return method(*args, **kwargs)
 
     return hook
@@ -121,32 +105,6 @@ def set_hook_fastapi_routing_get_request_handler(
 @contextmanager
 def hook_fastapi(records: HTTPRecords) -> Generator[None, None, None]:
     hooks = False
-    try:
-        import fastapi.routing
-
-        already_mapped: dict[Callable, Callable] = {}
-
-        set_hook_fastapi_apirouter_add_api_route_with_already_mapped = (
-            functools.partial(
-                set_hook_fastapi_apirouter_add_api_route, already_mapped=already_mapped
-            )
-        )
-
-        fastapi.routing.APIRouter.add_api_route = decorate(
-            records,
-            fastapi.routing.APIRouter.add_api_route,
-            set_hook_fastapi_apirouter_add_api_route_with_already_mapped,
-        )
-
-        fastapi.routing.get_request_handler = decorate(
-            records,
-            fastapi.routing.get_request_handler,
-            set_hook_fastapi_routing_get_request_handler,
-        )
-
-        hooks = True
-    except ImportError:
-        pass
 
     yield
 
