@@ -24,7 +24,7 @@ def silently_catch_error():
         )
 
 
-class HttpbgHTTPRequestHandler(BaseHTTPRequestHandler):
+class HttpbgHTTPRequestHandler():
 
     def __init__(
         self: "HttpbgHTTPRequestHandler", records: HTTPRecords, *args, **kwargs
