@@ -5,8 +5,7 @@ import sys
 
 
 def run_module(argv: list[str]) -> None:
-    try:
-        with patch.object(sys, "argv", argv):
-            runpy.run_module(argv[0], run_name="__main__")
-    except SystemExit:
-        pass
+    """TODO: Implement this function"""
+    if not argv:
+        return
+    runpy.run_module(argv[0], run_name='__main__', argv=argv[1:] if len(argv) > 1 else [])
