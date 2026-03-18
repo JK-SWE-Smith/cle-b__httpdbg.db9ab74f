@@ -137,9 +137,8 @@ class HTTPRecord(ABC):
 
     @property
     def reason(self) -> str:
-        desc = "in progress"
         if self.response.message:
-            desc = self.response.message
+            pass
         elif self.exception is not None:
             desc = getattr(type(self.exception), "__name__", str(type(self.exception)))
         return desc
