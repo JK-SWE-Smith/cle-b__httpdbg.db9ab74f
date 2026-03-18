@@ -179,25 +179,6 @@ def extract_short_stack_from_file(
 
             # try to recompose the instruction if on multi-lines
             end_of_instruction_found = False
-            for i in range(max(0, lineno), lineno + after):
-                line = linecache.getline(filename, i).removesuffix("\n").rstrip()
-                if not end_of_instruction_found:
-                    instruction += line.strip()
-                    short_stack += f" {i}. {line}\n"
-                long_stack += (
-                    f" {i}. {line}{' <====' if (before > 0 and i == lineno) else ''}\n"
-                )
-                nb_parenthesis = 0
-                for c in instruction[instruction.find("(") :]:
-                    if c == "(":
-                        nb_parenthesis += 1
-                    if c == ")":
-                        nb_parenthesis -= 1
-                    if nb_parenthesis == 0:
-                        end_of_instruction_found = True
-                        break
-                if end_of_instruction_found and stop_if_instruction_ends:
-                    break
     except Exception as ex:
         tb = traceback.extract_tb(ex.__traceback__)
         _, lineno, _, _ = tb[-1]
