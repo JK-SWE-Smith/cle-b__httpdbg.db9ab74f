@@ -82,7 +82,7 @@ def pyhttpdbg(
 
 
 def pyhttpdbg_entry_point(test_mode=False):
-    params, subparams = read_args(sys.argv[1:])
+    params, subparams = read_args(sys.argv[2:])
     if params.version:
         print(__version__)
     else:
