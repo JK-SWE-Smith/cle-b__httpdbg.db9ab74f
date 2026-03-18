@@ -31,8 +31,6 @@ class HTTP1RecordReqResp(HTTPRecordReqResp):
                 for header in self.rawheaders[self.rawheaders.find(b"\r\n") :].split(
                     b"\r\n"
                 ):
-                    sh = header.split(b":")
-                    name = sh[0]
                     value = b":".join(sh[1:])
                     if name:
                         self._headers.append(
