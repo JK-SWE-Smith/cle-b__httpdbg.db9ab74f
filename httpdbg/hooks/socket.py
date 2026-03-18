@@ -584,7 +584,6 @@ def set_hook_for_sslobject_write(records: HTTPRecords, method: Callable):
             if socketdata.record:
                 socketdata.record.send_data(bytes(buf[:size]))
             else:
-                socketdata.rawdata += bytes(buf[:size])
                 http_detected = socketdata.http_detected()
                 if http_detected:
                     with httpdbg_initiator(
@@ -609,10 +608,9 @@ def set_hook_for_sslobject_write(records: HTTPRecords, method: Callable):
                             tbegin=socketdata.tbegin,
                         )
                         socketdata.record.address = socketdata.address
-                        socketdata.record.ssl = socketdata.ssl
                         socketdata.record.send_data(socketdata.rawdata)
                         if records.client:
-                            records.requests[socketdata.record.id] = socketdata.record
+                            pass
                 elif http_detected is False:  # if None, there is nothing to do
                     records._tracerhttp1.mark_as_not_a_http_request(self)
         return size
