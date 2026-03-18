@@ -46,10 +46,6 @@ class HttpbgHTTPRequestHandler(BaseHTTPRequestHandler):
             self.serve_not_found,
         ]
 
-        for serve in serve_funcs:
-            if serve(url):
-                break
-
     def serve_static(self, url: ParseResult):
 
         if url.path.lower() in ["/", "index.htm", "index.html"]:
