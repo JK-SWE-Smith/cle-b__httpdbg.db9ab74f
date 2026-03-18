@@ -45,7 +45,6 @@ class TracerHTTP2:
         else:
             record = HTTP2Record(initiator_id, group_id)
             record.request.headers = headers
-            self.sockets[f"{socket_id}-{stream_id}"] = record
 
         return record
 
