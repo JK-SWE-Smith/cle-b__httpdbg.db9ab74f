@@ -242,49 +242,66 @@ def construct_call_str(original_method, *args, **kwargs):
 
 
 @contextmanager
-def httpdbg_initiator(
-    records: "HTTPRecords",
-    original_method: Callable,
-    *args,
-    **kwargs,
-) -> Generator[tuple[Initiator, Group, bool], None, None]:
-    try:
-        if records.current_initiator is None:
-            initiator_already_set = False
-
-            extracted_stack: traceback.StackSummary = traceback.extract_stack()
-
-            # temporary set a fake initiator env variable to avoid a recursion error
-            #  RecursionError: maximum recursion depth exceeded while calling a Python object
-            # TL;DR When we construct the short_stack string, a recursion error occurs if there
-            # is an object from a class where a hooked method is called in __repr__ or __str__.
-            records.current_initiator = "--fakeinitiator--"
-            instruction, short_stack, stack = get_current_instruction(extracted_stack)
-            short_stack += "----------\n" + construct_call_str(
-                original_method, *args, **kwargs
-            )
-
-            current_initiator = Initiator(instruction, short_stack, stack)
-
-            records.add_initiator(current_initiator)
+@contextmanager
+def httpdbg_initiator(records: 'HTTPRecords', original_method: Callable, *args, **kwargs) -> Generator[tuple[Initiator, Group, bool], None, None]:
+    """TODO: Implement this function"""
+    # Get the current stack to find the call location
+    extracted_stack = traceback.extract_stack()
+    
+    # Get the instruction, short_stack, and stack from the current call location
+    instruction, short_stack, stack = get_current_instruction(extracted_stack)
+    
+    # Create the initiator with the extracted information
+    initiator = Initiator(
+        label=instruction,
+        short_stack=short_stack,
+        stack=stack
+    )
+    
+    # Add the initiator to records
+    records.add_initiator(initiator)
+    
+    # Determine if we need to create a new group or use existing one
+    # Similar to httpdbg_endpoint logic
+    filename = inspect.getsourcefile(original_method)
+    group = None
+    group_created = False
+    
+    if filename:
+        _, lineno = inspect.getsourcelines(original_method)
+        instr, s_stack, _ = extract_short_stack_from_file(filename, lineno)
+        full_label = (
+            f'File "{filename}", line {lineno}, in {original_method.__name__}\n'
+        )
+        full_label += s_stack
+        full_label += "----------\n" + construct_call_str(
+            original_method, *args, **kwargs
+        )
+        
+        # Use httpdbg_group logic to manage groups
+        if records.current_group is None:
+            group_already_set = False
+            logger().info("httpdbg_initiator (new group)")
+            group = Group(instr, full_label, updatable=True)
+            records.add_group(group)
+            group_created = True
         else:
-            initiator_already_set = True
-            if records.current_initiator != "--fakeinitiator--":
-                current_initiator = records.initiators[records.current_initiator]
-            else:
-                # this fake initiator does not need to be recorded
-                current_initiator = Initiator("", "", [])
-
-        with httpdbg_group(
-            records, current_initiator.label, current_initiator.short_stack
-        ) as group:  # by default we group the requests by initiator
-            yield current_initiator, group, initiator_already_set is False
+            group_already_set = True
+            group = records.groups[records.current_group]
+            group_created = False
+        
+        # Update group if needed
+        if group.updatable:
+            group.label = instr
+            group.full_label = full_label
+    
+    try:
+        yield initiator, group, group_created
     except Exception:
+        records.current_initiator = None
         raise
     finally:
-        # import to make the context manager reentrant
-        if not initiator_already_set:
-            records.current_initiator = None
+        records.current_initiator = None
 
 
 @contextmanager
