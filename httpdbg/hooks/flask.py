@@ -19,15 +19,8 @@ def set_hook_flask_endpoint(records: HTTPRecords, method: Callable):
         method
     )  # to avoid AssertionError: View function mapping is overwriting an existing endpoint function: hook
     def hook(*args, **kwargs):
-
-        with httpdbg_endpoint(
-            records,
-            method,
-            *args,
-            **kwargs,
-        ):
-            ret = method(*args, **kwargs)
-        return ret
+        """TODO: Implement this function"""
+        return method(*args, **kwargs)
 
     return hook
 
