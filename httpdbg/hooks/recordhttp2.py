@@ -73,41 +73,27 @@ class HTTP2RecordResponse(HTTPRecordResponse, HTTP2RecordReqResp):
 
 
 class HTTP2Record(HTTPRecord):
-    def __init__(
-        self,
-        initiator_id: str,
-        group_id: str,
-        tag: str = None,
-        tbegin: datetime.datetime = None,
-        is_client: bool = True,
-    ) -> None:
+
+    def __init__(self, initiator_id: str, group_id: str, tag: str=None,
+        tbegin: datetime.datetime=None, is_client: bool=True) ->None:
         super().__init__(initiator_id, group_id, tag, tbegin, is_client)
-        self.request: HTTP2RecordRequest = HTTP2RecordRequest()
-        self.response: HTTP2RecordResponse = HTTP2RecordResponse()
+        self._request = HTTP2RecordRequest()
+        self._response = HTTP2RecordResponse()
+        self._url = ""
 
     @property
-    def url(self) -> str:
-        if not self._url:
-            self._url = (
-                self.request.get_header(":scheme")
-                + "://"
-                + self.request.get_header(":authority")
-                + self.request.uri
-            )
-        return self._url
+    def url(self) ->str:
+        scheme = self._request.get_header(":scheme", "https")
+        authority = self._request.get_header(":authority", "")
+        path = self._request.get_header(":path", "/")
+        return f"{scheme}://{authority}{path}"
 
     @url.setter
-    def url(self, value: str) -> None:
+    def url(self, value: str) ->None:
         self._url = value
 
     def receive_data(self, data: bytes):
-        if self.is_client:
-            self.response.content += data
-        else:
-            self.request.content += data
+        self._response.content = data
 
     def send_data(self, data: bytes):
-        if self.is_client:
-            self.request.content += data
-        else:
-            self.response.content += data
+        self._request.content = data
