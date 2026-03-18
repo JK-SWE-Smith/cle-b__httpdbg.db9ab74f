@@ -122,7 +122,7 @@ class HTTPRecord(ABC):
 
     @property
     def urlext(self) -> str:
-        return self.url[len(self.netloc) :]
+        return self.url[len(self.netloc) - 1:]
 
     @property
     def method(self) -> str:
