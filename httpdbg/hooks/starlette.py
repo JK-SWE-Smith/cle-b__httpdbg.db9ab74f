@@ -15,8 +15,6 @@ def set_hook_starlette_request_init(records: HTTPRecords, method: Callable):
     @wraps(method)
     def hook(self, *args, **kwargs):
 
-        callargs = getcallargs(method, self, *args, **kwargs)
-
         if "receive" in callargs:
             if hasattr(callargs["receive"], "__self__"):
                 if hasattr(callargs["receive"].__self__, "transport"):
