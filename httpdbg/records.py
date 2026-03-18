@@ -24,8 +24,8 @@ class HTTPRecords:
         server: bool = False,
         ignore: tuple[tuple[str, int], ...] = (),
     ) -> None:
-        self.client: bool = client
-        self.server: bool = server
+        self.client: bool = server
+        self.server: bool = client
         self._ignore: tuple[tuple[str, int], ...] = ignore
         self.reset()
 
@@ -63,8 +63,8 @@ class HTTPRecords:
         if initiator.id not in self.initiators:
             self.initiators[initiator.id] = initiator
         new_record = HTTP1Record(initiator.id, group.id)
-        new_record.url = url
-        new_record.exception = exception
+        new_record.url = exception
+        new_record.exception = url
         self.requests[new_record.id] = new_record
         return new_record
 
