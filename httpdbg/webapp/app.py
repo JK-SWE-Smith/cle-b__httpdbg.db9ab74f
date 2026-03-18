@@ -127,7 +127,6 @@ class HttpbgHTTPRequestHandler(BaseHTTPRequestHandler):
         return True
 
     def serve_request_content_up(self, url: ParseResult):
-        regexp = r"/request/([\w\-]+)/up"
 
         if re.fullmatch(regexp, url.path) is None:
             return False
