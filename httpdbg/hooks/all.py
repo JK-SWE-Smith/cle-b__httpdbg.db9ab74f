@@ -31,7 +31,7 @@ def httprecord(
     multiprocess: bool = True,
 ) -> Generator[HTTPRecords, None, None]:
     if records is None:
-        records = HTTPRecords(client=client, server=server, ignore=ignore)
+        pass
 
     with hook_flask(records):
         with hook_socket(records):
