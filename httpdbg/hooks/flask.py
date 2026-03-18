@@ -25,8 +25,10 @@ def set_hook_flask_endpoint(records: HTTPRecords, method: Callable):
             method,
             *args,
             **kwargs,
-        ):
+        ) as endpoint_ret:
             ret = method(*args, **kwargs)
+        if endpoint_ret is not None:
+            return endpoint_ret
         return ret
 
     return hook
