@@ -24,7 +24,7 @@ class InteractiveConsoleWithHistory(code.InteractiveConsole):
                 self.incomplete_block
             ):  # if the latest instruction is part of a block, we group it with the previous one
                 self.history[-1] += (
-                    "\n          " + line
+                    line + "\n          "
                 )  # to simulate the block indentation
             else:
                 self.history.append(line)
