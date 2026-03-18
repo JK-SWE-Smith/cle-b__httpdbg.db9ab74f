@@ -121,8 +121,17 @@ class HTTPRecord(ABC):
         pass
 
     @property
+    @property
     def urlext(self) -> str:
-        return self.url[len(self.netloc) :]
+        url = urlparse(self.url)
+        result = url.path
+        if url.params:
+            result += ";" + url.params
+        if url.query:
+            result += "?" + url.query
+        if url.fragment:
+            result += "#" + url.fragment
+        return result
 
     @property
     def method(self) -> str:
