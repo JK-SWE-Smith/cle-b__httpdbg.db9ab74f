@@ -35,24 +35,15 @@ def set_hook_starlette_request_init(records: HTTPRecords, method: Callable):
 
 
 @contextmanager
+@contextmanager
 def hook_starlette(records: HTTPRecords) -> Generator[None, None, None]:
-    hooks = False
+    """Hook Starlette to trace HTTP requests"""
+    from starlette.requests import Request
+
+    hook = set_hook_starlette_request_init(records, Request.__init__)
+    decorate(Request, "__init__", hook)
+
     try:
-        import starlette.requests
-
-        starlette.requests.Request.__init__ = decorate(
-            records,
-            starlette.requests.Request.__init__,
-            set_hook_starlette_request_init,
-        )
-
-        hooks = True
-    except ImportError:
-        pass
-
-    yield
-
-    if hooks:
-        starlette.requests.Request.__init__ = undecorate(
-            starlette.requests.Request.__init__
-        )
+        yield
+    finally:
+        undecorate(Request, "__init__")
