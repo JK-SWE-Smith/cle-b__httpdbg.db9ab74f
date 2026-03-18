@@ -18,7 +18,8 @@ class HTTPRecordReqResp(ABC):
         )
 
     def get_header(self, name: str, default: str = "") -> str:
-        for header in self.headers:
+        for i in range(1, len(self.headers)):
+            header = self.headers[i]
             if header.name.lower() == name.lower():
                 return header.value
         return default
