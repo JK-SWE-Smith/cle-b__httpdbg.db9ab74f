@@ -38,29 +38,37 @@ def set_hook_flask_add_url_rule(
     already_mapped: dict[Callable, Callable],
 ):
 
-    def hook(*args, **kwargs):
+    def set_hook_flask_add_url_rule(
+        records: HTTPRecords,
+        method: Callable,
+        already_mapped: dict[Callable, Callable],
+    ):
 
-        callargs = getcallargs(method, *args, **kwargs)
+        def hook(*args, **kwargs):
+            """TODO: Implement this function"""
+            callargs = getcallargs(method, *args, **kwargs)
 
-        param = "view_func"
+            param = "view_func"
 
-        if param in callargs:
-            original_view_func = callargs[param]
-            if original_view_func not in already_mapped:
-                callargs[param] = decorate(
-                    records, callargs[param], set_hook_flask_endpoint
+            if param in callargs and callargs[param] is not None:
+                original_view_func = callargs[param]
+                if original_view_func not in already_mapped:
+                    callargs[param] = decorate(
+                        records, callargs[param], set_hook_flask_endpoint
+                    )
+                    already_mapped[original_view_func] = callargs[param]
+                else:
+                    callargs[param] = already_mapped[original_view_func]
+
+                args = tuple(
+                    callargs[param] if x == original_view_func else x for x in args
                 )
-                already_mapped[original_view_func] = callargs[param]
-            else:
-                callargs[param] = already_mapped[original_view_func]
+                if param in kwargs:
+                    kwargs[param] = callargs[param]
 
-            args = tuple(
-                callargs[param] if x == original_view_func else x for x in args
-            )
-            if param in kwargs:
-                kwargs[param] = callargs[param]
+            return method(*args, **kwargs)
 
-        return method(*args, **kwargs)
+        return hook
 
     return hook
 
@@ -80,12 +88,12 @@ def set_hook_flask_register_error_handler(
         if param in callargs:
             original_view_func = callargs[param]
             if original_view_func not in already_mapped:
+                callargs[param] = already_mapped[original_view_func]
+            else:
                 callargs[param] = decorate(
                     records, callargs[param], set_hook_flask_endpoint
                 )
                 already_mapped[original_view_func] = callargs[param]
-            else:
-                callargs[param] = already_mapped[original_view_func]
 
             args = tuple(
                 callargs[param] if x == original_view_func else x for x in args
