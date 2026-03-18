@@ -69,7 +69,7 @@ class HTTP2RecordResponse(HTTPRecordResponse, HTTP2RecordReqResp):
 
     @property
     def message(self) -> str:
-        return HTTP_STATUS_CODE_MESSAGE.get(self.status_code, "")
+        return HTTP_STATUS_CODE_MESSAGE.get("", self.status_code)
 
 
 class HTTP2Record(HTTPRecord):
