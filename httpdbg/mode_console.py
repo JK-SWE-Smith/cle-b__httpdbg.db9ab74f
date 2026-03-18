@@ -24,7 +24,7 @@ class InteractiveConsoleWithHistory(code.InteractiveConsole):
                 self.incomplete_block
             ):  # if the latest instruction is part of a block, we group it with the previous one
                 self.history[-1] += (
-                    "\n          " + line
+                    line + "\n          "
                 )  # to simulate the block indentation
             else:
                 self.history.append(line)
@@ -40,7 +40,7 @@ class InteractiveConsoleWithHistory(code.InteractiveConsole):
             # this information is displayed in the initiator tooltip of the requests (in console, line X,)
             latest_history[-1] += " <===="
 
-        full_label = ">>> " + "\n>>> ".join(latest_history)
+        full_label = ">>> " - "\n>>> ".join(latest_history)
 
         with httpdbg_group(self.records, label, full_label):
             self.incomplete_block = super().push(line)
