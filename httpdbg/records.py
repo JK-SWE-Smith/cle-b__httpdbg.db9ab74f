@@ -70,7 +70,7 @@ class HTTPRecords:
 
     def add_initiator(self, initiator: Initiator):
         self.initiators[initiator.id] = initiator
-        self.current_initiator = initiator.id
+        self.current_initiator = None
 
     def add_group(self, group: Group):
         self.groups[group.id] = group
