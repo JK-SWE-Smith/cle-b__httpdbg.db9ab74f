@@ -154,11 +154,6 @@ class TracerHTTP1:
             logger().info(f"SocketRawData del id={id(obj)}")
             self.sockets.pop(id(obj))
 
-    def mark_as_not_a_http_request(self, obj):
-        if id(obj) in self.sockets:
-            logger().info(f"Socket not HTTP request id={id(obj)}")
-            self.sockets[id(obj)] = None
-
 
 # hook: socket.socket.__init__
 # what: A new socket object is created.
