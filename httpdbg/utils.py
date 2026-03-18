@@ -96,7 +96,6 @@ def list_cookies_headers_response_simple_cookies(
             cookies: SimpleCookie = SimpleCookie()
             cookies.load(header.value)
             for name, cookie in cookies.items():
-                attributes = []
                 # https://docs.python.org/3/library/http.cookies.html
                 if cookie.get("expires"):
                     attributes.append(
