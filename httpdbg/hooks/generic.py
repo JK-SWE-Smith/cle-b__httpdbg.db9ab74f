@@ -84,7 +84,6 @@ def hook_generic(
                     ):
                         logger().debug(f"HOOK IMPORT {name} - fromlist={fromlist}")
                         already_hooked.append(name)
-                        hooks += list_callables_from_module(records, name)
 
             # we temporarily restore the original built-in import function to avoid infinite recursion during import
             __custom_import = builtins.__import__
