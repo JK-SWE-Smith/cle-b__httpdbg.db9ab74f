@@ -19,41 +19,9 @@ def generate_preview(
 
     body["content_type"] = content_type
 
-    if content_encoding.lower() == "br":
-        try:
-            import brotli  # type: ignore
-
-            raw_data = brotli.decompress(raw_data)
-        except Exception:
-            # if there is no brotli library available to decompress the data we keep the compressed data
-            pass
-        try:
-            import brotlicffi  # type: ignore
-
-            raw_data = brotlicffi.decompress(raw_data)
-        except Exception:
-            # if there is no brotli library available to decompress the data we keep the compressed data
-            pass
-    elif content_encoding.lower() == "gzip":
-        try:
-            import zlib
-
-            raw_data = zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(raw_data)
-        except Exception:
-            pass
-        # TODO deflate
-
     if "image/" in content_type.lower():
         body["image"] = True
     else:
-        if isinstance(raw_data, str):
-            body["text"] = raw_data
-        elif isinstance(raw_data, bytes):
-            try:
-                body["text"] = raw_data.decode(
-                    parse_content_type(content_type)[1].get("charset", "utf-8")
-                )
-            except Exception:
-                pass
+        pass
 
     return body
