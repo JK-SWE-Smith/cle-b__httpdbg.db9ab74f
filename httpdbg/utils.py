@@ -77,7 +77,6 @@ class HTTPDBGHeader(object):
 def list_cookies_headers_request_simple_cookies(
     headers: list[HTTPDBGHeader],
 ) -> list[HTTPDBGCookie]:
-    lst = []
     for header in headers:
         if header.name.lower() == "cookie":
             cookies: SimpleCookie = SimpleCookie()
@@ -85,6 +84,7 @@ def list_cookies_headers_request_simple_cookies(
             for name, cookie in cookies.items():
                 lst.append(HTTPDBGCookie(name, cookie.value))
     return lst
+    lst = []
 
 
 def list_cookies_headers_response_simple_cookies(
