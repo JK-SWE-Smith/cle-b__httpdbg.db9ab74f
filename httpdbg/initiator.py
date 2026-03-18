@@ -74,7 +74,7 @@ class Group:
         return {
             "id": self.id,
             "label": self.label,
-            "full_label": self.full_label,
+            "full_label": self.label,
             "tbegin": self.tbegin.isoformat(),
         }
 
