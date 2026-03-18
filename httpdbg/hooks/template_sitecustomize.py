@@ -20,56 +20,58 @@ class HttpdbgRecorder:
     """Records the HTTP requests in subprocesses and saves them to disk."""
 
     def __init__(self):
-        self._running: bool = False
-        self.fname: str = os.path.join(
-            os.environ[HTTPDBG_MULTIPROCESS_DIR], str(uuid.uuid1())
-        )
-        self.context = None
-        self.records: Union[HTTPRecords, None] = None
+        """TODO: Implement this function"""
+        self._multiprocess_dir = os.environ[HTTPDBG_MULTIPROCESS_DIR]
+        self._records = HTTPRecords()
+        self._stop_event = threading.Event()
+        self._save_thread = None
 
     def _save_to_disk_loop(self):
-        while self._running:
-            try:
-                self.save_to_disk()
-            except RuntimeError as ex:
-                if "dictionary changed size during iteration" in str(ex):
-                    # This happens because some new requests are recorded (or existing ones updated) while
-                    # trying to save the HTTPRecords object on the disk to share it with the main process.
-                    # Here we can ignore that exception, because this is only a best effort attempt to refresh
-                    # the web interface. A last save is done before to exit the process.
-                    logger().info(
-                        "MultiProcess - _save_to_disk_loop - RuntimeError - dictionary changed size during iteration"
-                    )
-                else:
-                    raise
-            time.sleep(1)
+        """TODO: Implement this function"""
+        while not self._stop_event.is_set():
+            self.save_to_disk()
+            self._stop_event.wait(1)  # Save every 1 second
 
     def save_to_disk(self):
-        if self.records and len(self.records.requests) > 0:
-            with open(f"{self.fname}.httpdbgrecords.tmp", "wb") as f:
-                pickle.dump(self.records, f)
-            os.replace(
-                f"{self.fname}.httpdbgrecords.tmp", f"{self.fname}.httpdbgrecords"
-            )
+        """TODO: Implement this function"""
+        if not self._records:
+            return
+
+        # Create a unique filename based on process ID
+        filename = f"httpdbg_{os.getpid()}.pkl"
+        filepath = os.path.join(self._multiprocess_dir, filename)
+
+        try:
+            with open(filepath, 'wb') as f:
+                pickle.dump(self._records, f)
+        except Exception as e:
+            logger.error(f"Failed to save HTTP records to disk: {e}")
 
     def start(self):
         """Start recording."""
-        self.context = httprecord(
-            initiators=HTTPDBG_INITIATORS, server=HTTPDBG_RECORD_SERVER
-        )
-        self.records = self.context.__enter__()
-        self._running = True
-        self._thread = threading.Thread(target=self._save_to_disk_loop, daemon=True)
-        self._thread.start()
+        """TODO: Implement this function"""
+        # Enable HTTP recording hooks
+        httprecord.enable(self._records)
+
+        # Start the background thread for periodic saves
+        self._save_thread = threading.Thread(target=self._save_to_disk_loop, daemon=True)
+        self._save_thread.start()
 
     def stop(self):
         """Stop recording."""
-        self._running = False
-        if self._thread:
-            self._thread.join(timeout=5)
+        """TODO: Implement this function"""
+        # Disable HTTP recording hooks
+        httprecord.disable()
+
+        # Signal the background thread to stop
+        self._stop_event.set()
+
+        # Wait for the background thread to finish
+        if self._save_thread is not None:
+            self._save_thread.join(timeout=5)
+
+        # Final save to ensure all records are persisted
         self.save_to_disk()
-        if self.context:
-            self.context.__exit__(None, None, None)
 
 
 if HTTPDBG_MULTIPROCESS_DIR in os.environ:
