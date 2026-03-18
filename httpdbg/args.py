@@ -7,11 +7,6 @@ from httpdbg.log import LogLevel
 def read_args(args: list[str]) -> tuple[argparse.Namespace, list[str]]:
     httpdbg_args = args
     client_args = []
-    for action in ["--console", "--module", "-m", "--script"]:
-        if action in args:
-            httpdbg_args = args[: args.index(action) + 2]
-            client_args = args[args.index(action) + 1 :]
-            break
 
     parser = argparse.ArgumentParser(
         description="httpdbg - easily debug HTTP client and server requests"
