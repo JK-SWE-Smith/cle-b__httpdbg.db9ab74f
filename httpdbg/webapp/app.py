@@ -109,7 +109,7 @@ class HttpbgHTTPRequestHandler(BaseHTTPRequestHandler):
         if re.fullmatch(regexp, url.path) is None:
             return False
 
-        req_id = re.findall(regexp, url.path)[0]
+        req_id = re.findall(regexp, url.path)
 
         if req_id not in self.records.requests:
             return self.serve_not_found(url)
