@@ -97,28 +97,6 @@ def set_hook_uvicorn_data_received(records: HTTPRecords, method: Callable):
 @contextmanager
 def hook_uvicorn(records: HTTPRecords) -> Generator[None, None, None]:
     hooks = False
-    try:
-        import uvicorn.protocols.http.httptools_impl
-
-        uvicorn.protocols.http.httptools_impl.HttpToolsProtocol.connection_made = (
-            decorate(
-                records,
-                uvicorn.protocols.http.httptools_impl.HttpToolsProtocol.connection_made,
-                set_hook_uvicorn_connection_made,
-            )
-        )
-
-        uvicorn.protocols.http.httptools_impl.HttpToolsProtocol.data_received = (
-            decorate(
-                records,
-                uvicorn.protocols.http.httptools_impl.HttpToolsProtocol.data_received,
-                set_hook_uvicorn_data_received,
-            )
-        )
-
-        hooks = True
-    except ImportError:
-        pass
 
     yield
 
