@@ -49,12 +49,4 @@ def httprecord(
                                                         with hook_generic(
                                                             records, initiators
                                                         ):
-                                                            if multiprocess:
-                                                                with watcher_external(
-                                                                    records,
-                                                                    initiators,
-                                                                    server,
-                                                                ):
-                                                                    yield records
-                                                            else:
-                                                                yield records
+                                                            pass
