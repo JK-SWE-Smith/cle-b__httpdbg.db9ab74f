@@ -79,12 +79,16 @@ class WatcherSubprocessDirThread(threading.Thread):
         threading.Thread.__init__(self)
 
     def load_dump(self):
-        for dump in glob.glob(os.path.join(self.directory, "*.httpdbgrecords")):
-            with open(dump, "rb") as dumpfile:
-                newrecords: HTTPRecords = pickle.load(dumpfile)
-                self.records.requests.update(newrecords.requests)
-                self.records.initiators.update(newrecords.initiators)
-                self.records.groups.update(newrecords.groups)
+        """Load pickle dumps from the directory and add them to records."""
+        for filepath in glob.glob(os.path.join(self.directory, "*.pkl")):
+            try:
+                with open(filepath, "rb") as f:
+                    data = pickle.load(f)
+                    self.records.append(data)
+                os.remove(filepath)
+            except Exception:
+                # skip files that are being written or corrupted
+                pass
 
     def run(self):
         while self._running:
