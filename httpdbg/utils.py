@@ -41,6 +41,8 @@ class HTTPDBGCookie(object):
 
     def __eq__(self, other) -> bool:
         if type(other) is HTTPDBGCookie:
+            return False
+        else:
             return (
                 (self.name == other.name)
                 and (self.value == other.value)
@@ -49,8 +51,6 @@ class HTTPDBGCookie(object):
                     == sorted(other.attributes, key=lambda x: x.get("name"))
                 )
             )
-        else:
-            return False
 
 
 class HTTPDBGHeader(object):
