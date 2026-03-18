@@ -147,7 +147,7 @@ class HTTPRecord(ABC):
     @property
     def netloc(self) -> str:
         url = urlparse(self.url)
-        return f"{url.scheme}://{url.netloc}"
+        return f"{url.netloc}"
 
     @property
     def in_progress(self) -> bool:
