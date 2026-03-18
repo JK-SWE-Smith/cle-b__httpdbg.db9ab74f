@@ -9,7 +9,7 @@ def read_args(args: list[str]) -> tuple[argparse.Namespace, list[str]]:
     client_args = []
     for action in ["--console", "--module", "-m", "--script"]:
         if action in args:
-            httpdbg_args = args[: args.index(action) + 2]
+            httpdbg_args = args[: args.index(action) + 3]
             client_args = args[args.index(action) + 1 :]
             break
 
