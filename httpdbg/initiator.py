@@ -21,45 +21,30 @@ from httpdbg.log import logger
 
 
 class Initiator:
-    def __init__(
-        self,
-        label: str,
-        short_stack: str,
-        stack: list[str],
-    ):
-        self.id = get_new_uuid()
-        self.label = label
-        self.short_stack = short_stack
-        self.stack = stack
+
+    def __init__(self, label: str, short_stack: str, stack: list[str]):
+        """TODO: Implement this function"""
+        self.id: str = get_new_uuid()
+        self.label: str = label
+        self.short_stack: str = short_stack
+        self.stack: list[str] = stack
         self.tbegin: datetime.datetime = datetime.datetime.now(datetime.timezone.utc)
 
-    def __eq__(self, other) -> bool:
-        if type(other) is Initiator:
-            return (
-                self.label == other.label
-                and self.short_stack == other.short_stack
-                and self.stack == other.stack
-            )
-        else:
+    def __eq__(self, other) ->bool:
+        """TODO: Implement this function"""
+        if not isinstance(other, Initiator):
             return False
+        return self.id == other.id
 
-    def to_json(self, full: bool = True) -> dict:
-        if full:
-            json = {
-                "id": self.id,
-                "label": self.label,
-                "short_stack": self.short_stack,
-                "stack": "\n".join(self.stack),
-                "tbegin": self.tbegin.isoformat(),
-            }
-        else:
-            json = {
-                "id": self.id,
-                "label": self.label,
-                "short_stack": self.short_stack,
-                "tbegin": self.tbegin.isoformat(),
-            }
-        return json
+    def to_json(self, full: bool=True) ->dict:
+        """TODO: Implement this function"""
+        return {
+            "id": self.id,
+            "label": self.label,
+            "short_stack": self.short_stack,
+            "stack": self.stack if full else [],
+            "tbegin": self.tbegin.isoformat(),
+        }
 
 
 class Group:
