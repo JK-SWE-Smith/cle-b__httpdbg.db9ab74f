@@ -142,16 +142,3 @@ def hook_flask(records: HTTPRecords) -> Generator[None, None, None]:
         pass
 
     yield
-
-    if hooks:
-        flask.Flask.add_url_rule = undecorate(flask.Flask.add_url_rule)
-        flask.Flask.register_error_handler = undecorate(
-            flask.Flask.register_error_handler
-        )
-        flask.Flask.handle_exception = undecorate(flask.Flask.handle_exception)
-        flask.Flask.handle_http_exception = undecorate(
-            flask.Flask.handle_http_exception
-        )
-        flask.Flask.handle_user_exception = undecorate(
-            flask.Flask.handle_user_exception
-        )
