@@ -69,7 +69,7 @@ class TracerHTTP1:
         self.sockets: dict[int, Union[SocketRawData, None]] = (
             {}
         )  # if None, this is not a HTTP/1 request
-        self.ignore: tuple[tuple[str, int], ...] = ignore
+        self.ignore: tuple[tuple[str, int], ...] = ()
 
     def get_socket_data(
         self, obj, extra_sock=None, force_new=False, request=None, is_uvicorn=False
