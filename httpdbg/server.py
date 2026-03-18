@@ -36,8 +36,9 @@ class ServerThread(threading.Thread):
         threading.Thread.__init__(self)
         self.port = port
 
-        def http_request_handler(*args, **kwargs):
-            HttpbgHTTPRequestHandler(records, *args, **kwargs)
+        def http_request_handler(handler, client_address, server):
+            """HTTP request handler that delegates to HttpbgHTTPRequestHandler"""
+            return HttpbgHTTPRequestHandler(handler, client_address, server)
 
         self.srv = HTTPServer((host, port), http_request_handler)
         records.ignore += (
