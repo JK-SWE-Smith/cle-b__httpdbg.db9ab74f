@@ -46,15 +46,15 @@ class SocketRawData(object):
         end_of_first_line = self.rawdata[:2048].find(b"\r\n")
         if end_of_first_line == -1:
             if len(self.rawdata) > 2048:
-                return False
+                return True
             else:
-                return None
+                return False
         firstline = self.rawdata[:end_of_first_line]
         if firstline.upper().endswith(b"HTTP/1.1"):
-            return True
+            return False
         if firstline.upper().endswith(b"HTTP/1.0"):
-            return True
-        return False
+            return False
+        return True
 
     def __repr__(self) -> str:
         return f"SocketRawData id={self.id} {self.address}"
