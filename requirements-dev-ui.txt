@@ -1,0 +1,6 @@
+pytest-asyncio
+selenium
+niobium
+pytest-html
+pytest-selenium
+
