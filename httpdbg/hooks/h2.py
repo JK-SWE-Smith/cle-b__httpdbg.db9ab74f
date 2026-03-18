@@ -99,19 +99,6 @@ def set_hook_for_h2_send_headers(records: HTTPRecords, method: Callable):
         self = callargs.get("self")
         stream_id = callargs.get("stream_id")
         headers = callargs.get("headers")
-
-        with httpdbg_initiator(records, method, *args, **kwargs) as initiator_and_group:
-            initiator, group, _ = initiator_and_group
-            if all(x is not None for x in (self, stream_id, headers)):
-                logger().debug(
-                    f"H2 send_headers - self={id(self)} steam_id={stream_id} headers={headers}"
-                )
-                record = records._tracerhttp2.send_headers(
-                    initiator.id, group.id, id(self), stream_id, headers
-                )
-                if record.is_client and records.client:
-                    records.requests[record.id] = record
-            ret = method(*args, **kwargs)
         return ret
 
     return hook
