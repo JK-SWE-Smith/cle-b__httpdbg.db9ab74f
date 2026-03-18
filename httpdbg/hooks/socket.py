@@ -584,8 +584,6 @@ def set_hook_for_sslobject_write(records: HTTPRecords, method: Callable):
             if socketdata.record:
                 socketdata.record.send_data(bytes(buf[:size]))
             else:
-                socketdata.rawdata += bytes(buf[:size])
-                http_detected = socketdata.http_detected()
                 if http_detected:
                     with httpdbg_initiator(
                         records,
@@ -597,19 +595,9 @@ def set_hook_for_sslobject_write(records: HTTPRecords, method: Callable):
                     ) as initiator_and_group:
                         initiator, group, is_new = initiator_and_group
                         if is_new:
-                            tbegin = socketdata.tbegin - datetime.timedelta(
-                                milliseconds=1
-                            )
                             initiator.tbegin = tbegin
                             group.tbegin = tbegin
-                        socketdata.record = HTTP1Record(
-                            initiator.id,
-                            group.id,
-                            records.current_tag,
-                            tbegin=socketdata.tbegin,
-                        )
                         socketdata.record.address = socketdata.address
-                        socketdata.record.ssl = socketdata.ssl
                         socketdata.record.send_data(socketdata.rawdata)
                         if records.client:
                             records.requests[socketdata.record.id] = socketdata.record
