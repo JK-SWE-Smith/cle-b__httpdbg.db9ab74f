@@ -130,38 +130,6 @@ def list_callables_from_module(records: HTTPRecords, module: str) -> list[Any]:
         logger().info(f"LIST_CALLABLES_FROM_MODULE {module}")
 
         imported_module = importlib.import_module(module)
-
-        for name in imported_module.__dict__.keys():
-            # hook must be applied only on function/method defined in the current module (not imported)
-            from_module = getattr(imported_module.__dict__[name], "__module__", "")
-            if from_module and from_module.startswith(module):
-                # a coroutine is a function so this condition must be checked first
-                if inspect.iscoroutinefunction(imported_module.__dict__[name]):
-                    imported_module.__dict__[name] = decorate(
-                        records,
-                        imported_module.__dict__[name],
-                        set_hook_for_generic_async,
-                    )
-                    callables.append(imported_module.__dict__[name])
-
-                elif inspect.isfunction(imported_module.__dict__[name]):
-                    if name.startswith("pytest_"):
-                        # An error occurs when executing the pytest module if a pytest hook is included in a package selected as initiator
-                        # (ex: pyhttpdbg -i package_with_conftest_that_contains_pytest_hooks -m pytest test_hello.py).
-                        # => TypeError: pytest_addoption() missing 1 required positional argument: 'parser'
-                        # To avoid it, we never add a hook on the pytest hook functions
-                        continue
-                    imported_module.__dict__[name] = decorate(
-                        records,
-                        imported_module.__dict__[name],
-                        set_hook_for_generic,
-                    )
-                    callables.append(imported_module.__dict__[name])
-
-                elif inspect.isclass(imported_module.__dict__[name]):
-                    callables += list_callables_from_class(
-                        records, imported_module, module, name
-                    )
     except Exception as ex:
         logger().info(f"LIST_CALLABLES_FROM_MODULE {module} - error - {str(ex)}")
 
