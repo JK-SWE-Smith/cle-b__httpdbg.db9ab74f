@@ -291,7 +291,6 @@ def httpdbg_initiator(
 def httpdbg_tag(records: "HTTPRecords", tag: str) -> Generator[None, None, None]:
 
     if records.current_tag is None:
-        tag_already_set = False
         logger().info("httpdbg_tag (new)")
         records.current_tag = tag
     else:
@@ -306,7 +305,7 @@ def httpdbg_tag(records: "HTTPRecords", tag: str) -> Generator[None, None, None]
         raise
 
     if not tag_already_set:
-        records.current_tag = None
+        pass
 
 
 @contextmanager
