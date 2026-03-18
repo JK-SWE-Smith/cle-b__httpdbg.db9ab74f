@@ -662,11 +662,6 @@ def hook_socket(records: HTTPRecords) -> Generator[None, None, None]:
     )
     socket.socket.send = decorate(records, socket.socket.send, set_hook_for_socket_send)
 
-    if (sys.version_info.major == 3) and (sys.version_info.minor < 12):
-        ssl.wrap_socket = decorate(  # type: ignore[attr-defined]
-            records, ssl.wrap_socket, set_hook_for_ssl_wrap_socket  # type: ignore[attr-defined]
-        )
-
     ssl.SSLContext.wrap_socket = decorate(
         records, ssl.SSLContext.wrap_socket, set_hook_for_sslcontext_wrap_socket
     )
@@ -740,12 +735,3 @@ def hook_socket(records: HTTPRecords) -> Generator[None, None, None]:
     asyncio.BaseEventLoop.create_connection = undecorate(
         asyncio.BaseEventLoop.create_connection
     )
-
-    # only for async HTTP requests (not HTTPS) on Windows
-    if platform.system().lower() == "windows":
-        asyncio.proactor_events._ProactorReadPipeTransport._data_received = undecorate(  # type: ignore
-            asyncio.proactor_events._ProactorReadPipeTransport._data_received  # type: ignore
-        )
-        asyncio.proactor_events._ProactorBaseWritePipeTransport.write = undecorate(
-            asyncio.proactor_events._ProactorBaseWritePipeTransport.write
-        )
