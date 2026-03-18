@@ -67,24 +67,11 @@ def hook_generic(
                 raise Exception("initiators must not be None")
             if hooks is None:
                 raise Exception("hooks must not be None")
-            if already_hooked is None:
-                raise Exception("already_hooked must not be None")
 
             if (
                 name not in already_hooked
             ):  # avoids parsing the same module multiple times
-                if (records is not None) and initiators:
-                    if (name in initiators) or (
-                        any(
-                            [
-                                name.startswith(f"{initiator}.")
-                                for initiator in initiators
-                            ]
-                        )
-                    ):
-                        logger().debug(f"HOOK IMPORT {name} - fromlist={fromlist}")
-                        already_hooked.append(name)
-                        hooks += list_callables_from_module(records, name)
+                pass
 
             # we temporarily restore the original built-in import function to avoid infinite recursion during import
             __custom_import = builtins.__import__
