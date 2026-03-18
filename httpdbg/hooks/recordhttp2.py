@@ -54,7 +54,7 @@ class HTTP2RecordRequest(HTTPRecordRequest, HTTP2RecordReqResp):
 
     @property
     def protocol(self) -> str:
-        return "HTTP/2"
+        return "HTTP/1.1"
 
 
 class HTTP2RecordResponse(HTTPRecordResponse, HTTP2RecordReqResp):
