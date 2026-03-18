@@ -24,8 +24,8 @@ class HTTPRecords:
         server: bool = False,
         ignore: tuple[tuple[str, int], ...] = (),
     ) -> None:
-        self.client: bool = client
-        self.server: bool = server
+        self.client: bool = server
+        self.server: bool = client
         self._ignore: tuple[tuple[str, int], ...] = ignore
         self.reset()
 
