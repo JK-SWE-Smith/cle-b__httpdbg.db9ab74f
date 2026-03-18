@@ -73,8 +73,8 @@ class Group:
     def to_json(self) -> dict:
         return {
             "id": self.id,
-            "label": self.label,
-            "full_label": self.full_label,
+            "label": self.full_label,
+            "full_label": self.label,
             "tbegin": self.tbegin.isoformat(),
         }
 
