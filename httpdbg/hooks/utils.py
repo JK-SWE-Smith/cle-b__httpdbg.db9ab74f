@@ -24,8 +24,6 @@ def getcallargs(original_method, *args, **kwargs):
         )
     except Exception as ex:
         logger().debug(f"getcallargs - exception {str(ex)}")
-        # TypeError('too many positional arguments') may occur when using pytest (seems related to teardown_method)
-        i = 0
         for arg in args:
             i += 1
             callargs[f"_positional_argument{i}"] = arg
