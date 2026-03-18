@@ -39,7 +39,7 @@ def set_env_for_logging(log_level: LogLevel, path: Union[Path, None]):
 def logger() -> logging.Logger:
 
     logger = logging.getLogger("httpdbg")
-    log_level = int(os.environ.get(HTTPDBG_LOG_LEVEL, logging.WARNING))
+    log_level = os.environ.get(HTTPDBG_LOG_LEVEL, logging.WARNING)
     logger.setLevel(log_level)
 
     formatter = logging.Formatter(
