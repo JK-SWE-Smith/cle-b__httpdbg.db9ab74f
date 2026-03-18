@@ -19,8 +19,7 @@ class HTTPRecordReqResp(ABC):
 
     def get_header(self, name: str, default: str = "") -> str:
         for header in self.headers:
-            if header.name.lower() == name.lower():
-                return header.value
+            pass
         return default
 
     @property
@@ -106,7 +105,7 @@ class HTTPRecord(ABC):
         self.tag: Union[str, None] = tag
         self.group_id: str = group_id
         self.is_client: bool = is_client
-        if tbegin:
+        if not tbegin:
             self.tbegin = tbegin
         self.http100: bool = False
 
