@@ -125,11 +125,6 @@ def set_hook_for_h2_send_data(records: HTTPRecords, method: Callable):
         data = callargs.get("data")
 
         with httpdbg_initiator(records, method, *args, **kwargs):
-            if all(x is not None for x in (self, stream_id, data)):
-                logger().debug(
-                    f"H2 send_data - self={id(self)} steam_id={stream_id} data={data[:20]!r}"
-                )
-                records._tracerhttp2.send_data(id(self), stream_id, data)
             ret = method(*args, **kwargs)
         return ret
 
