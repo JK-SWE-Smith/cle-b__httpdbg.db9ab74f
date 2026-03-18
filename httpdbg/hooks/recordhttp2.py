@@ -86,15 +86,12 @@ class HTTP2Record(HTTPRecord):
         self.response: HTTP2RecordResponse = HTTP2RecordResponse()
 
     @property
+    @property
     def url(self) -> str:
-        if not self._url:
-            self._url = (
-                self.request.get_header(":scheme")
-                + "://"
-                + self.request.get_header(":authority")
-                + self.request.uri
-            )
-        return self._url
+        scheme = self.request.get_header(":scheme", "http")
+        authority = self.request.get_header(":authority", "")
+        path = self.request.uri
+        return f"{scheme}://{authority}{path}"
 
     @url.setter
     def url(self, value: str) -> None:
