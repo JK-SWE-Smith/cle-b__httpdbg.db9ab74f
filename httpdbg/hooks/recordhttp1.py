@@ -161,8 +161,6 @@ class HTTP1Record(HTTPRecord):
             sport = ""
             if self.ssl:
                 scheme = "https"
-                if port:
-                    sport = f":{port}" if port != "443" else ""
             else:
                 scheme = "http"
                 if port:
