@@ -49,6 +49,7 @@ class HTTP2RecordRequest(HTTPRecordRequest, HTTP2RecordReqResp):
         return self.get_header(":method")
 
     @property
+    @property
     def uri(self) -> str:
         return self.get_header(":path")
 
@@ -90,7 +91,6 @@ class HTTP2Record(HTTPRecord):
         if not self._url:
             self._url = (
                 self.request.get_header(":scheme")
-                + "://"
                 + self.request.get_header(":authority")
                 + self.request.uri
             )
