@@ -20,14 +20,6 @@ def set_hook_for_aiohttp_async(records: HTTPRecords, method: Callable):
             return ret
         except Exception as ex:
             callargs = getcallargs(method, *args, **kwargs)
-
-            if "str_or_url" in callargs:
-                if initiator_and_group:
-                    initiator, group, is_new = initiator_and_group
-                    if is_new:
-                        records.add_new_record_exception(
-                            initiator, group, str(callargs["str_or_url"]), ex
-                        )
             raise
 
     return hook
@@ -36,16 +28,6 @@ def set_hook_for_aiohttp_async(records: HTTPRecords, method: Callable):
 @contextmanager
 def hook_aiohttp(records: HTTPRecords) -> Generator[None, None, None]:
     hooks = False
-    try:
-        import aiohttp
-
-        aiohttp.ClientSession._request = decorate(
-            records, aiohttp.ClientSession._request, set_hook_for_aiohttp_async
-        )
-
-        hooks = True
-    except ImportError:
-        pass
 
     yield
 
