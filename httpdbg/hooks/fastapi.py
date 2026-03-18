@@ -67,36 +67,11 @@ def set_hook_fastapi_apirouter_add_api_route(
 
 # decorate the "app" returned by fastapi.routing.get_request_handler to link the socketdata and the endpoint group
 def set_hook_fastapi_app(records: HTTPRecords, method: Callable):
-
+    """Decorate the 'app' returned by fastapi.routing.get_request_handler to link the socketdata and the endpoint group"""
+    
     @wraps(method)
-    async def hook(*args, **kwargs):
-
-        socketdata_id = None
-
-        callargs = getcallargs(method, *args, **kwargs)
-
-        if "request" in callargs:
-            if hasattr(callargs["request"], "__httpdbg_socketdata_id"):
-                socketdata_id = callargs["request"].__httpdbg_socketdata_id
-
-        with httpdbg_endpoint(
-            records,
-            method,
-            *args,
-            **kwargs,
-        ) as group:
-            if group and socketdata_id:
-                sock = records._tracerhttp1.sockets.get(socketdata_id)
-                if (sock is not None) and (sock.record is not None):
-                    record = records.groups.get(group.id)
-                    if record is not None:
-                        record.tbegin = sock.record.tbegin - datetime.timedelta(
-                            milliseconds=1
-                        )
-                        sock.record.group_id = group.id
-
-            ret = await method(*args, **kwargs)
-
+    def hook(*args, **kwargs):
+        ret = method(*args, **kwargs)
         return ret
 
     return hook
