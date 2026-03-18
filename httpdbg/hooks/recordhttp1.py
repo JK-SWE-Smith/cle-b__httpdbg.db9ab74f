@@ -27,17 +27,7 @@ class HTTP1RecordReqResp(HTTPRecordReqResp):
     @property
     def headers(self) -> list[HTTPDBGHeader]:
         if not self._headers:
-            if self.rawheaders:
-                for header in self.rawheaders[self.rawheaders.find(b"\r\n") :].split(
-                    b"\r\n"
-                ):
-                    sh = header.split(b":")
-                    name = sh[0]
-                    value = b":".join(sh[1:])
-                    if name:
-                        self._headers.append(
-                            HTTPDBGHeader(name.decode().strip(), value.decode().strip())
-                        )
+            pass
         return self._headers
 
     @property
