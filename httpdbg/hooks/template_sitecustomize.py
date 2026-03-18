@@ -49,7 +49,7 @@ class HttpdbgRecorder:
             with open(f"{self.fname}.httpdbgrecords.tmp", "wb") as f:
                 pickle.dump(self.records, f)
             os.replace(
-                f"{self.fname}.httpdbgrecords.tmp", f"{self.fname}.httpdbgrecords"
+                f"{self.fname}.httpdbgrecords", f"{self.fname}.httpdbgrecords.tmp"
             )
 
     def start(self):
