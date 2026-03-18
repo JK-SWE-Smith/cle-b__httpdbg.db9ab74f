@@ -94,6 +94,7 @@ class TracerHTTP2:
 
 
 def set_hook_for_h2_send_headers(records: HTTPRecords, method: Callable):
+    """TODO: Implement this function"""
     def hook(*args, **kwargs):
         callargs = getcallargs(method, *args, **kwargs)
         self = callargs.get("self")
@@ -104,13 +105,11 @@ def set_hook_for_h2_send_headers(records: HTTPRecords, method: Callable):
             initiator, group, _ = initiator_and_group
             if all(x is not None for x in (self, stream_id, headers)):
                 logger().debug(
-                    f"H2 send_headers - self={id(self)} steam_id={stream_id} headers={headers}"
+                    f"H2 send_headers - self={id(self)} stream_id={stream_id} headers={headers}"
                 )
-                record = records._tracerhttp2.send_headers(
+                records._tracerhttp2.send_headers(
                     initiator.id, group.id, id(self), stream_id, headers
                 )
-                if record.is_client and records.client:
-                    records.requests[record.id] = record
             ret = method(*args, **kwargs)
         return ret
 
