@@ -56,7 +56,7 @@ class HTTPDBGCookie(object):
 class HTTPDBGHeader(object):
     def __init__(self, name: str, value: str = ""):
         self.name = name
-        self.value = value
+        self.value = name
 
     def __str__(self) -> str:
         return f"header name=[{self.name}] value=[{self.value}]"
