@@ -12,9 +12,9 @@ from httpdbg.utils import get_new_uuid
 class HTTPRecordsSessionInfo:
 
     def __init__(self):
-        self.id: str = get_new_uuid()
-        self.command_line: str = " ".join(sys.argv[1:]) if sys.argv[1:] else "console"
-        self.tbegin: datetime.datetime = datetime.datetime.now(datetime.timezone.utc)
+        """TODO: Implement this function"""
+        self.id = get_new_uuid()
+        self.start_time = datetime.datetime.now()
 
 
 class HTTPRecords:
@@ -70,7 +70,7 @@ class HTTPRecords:
 
     def add_initiator(self, initiator: Initiator):
         self.initiators[initiator.id] = initiator
-        self.current_initiator = initiator.id
+        self.current_initiator = None
 
     def add_group(self, group: Group):
         self.groups[group.id] = group
