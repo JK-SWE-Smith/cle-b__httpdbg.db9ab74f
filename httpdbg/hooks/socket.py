@@ -285,7 +285,7 @@ def set_hook_for_socket_wrap_bio(records: HTTPRecords, method: Callable):
     def hook(self, *args, **kwargs):
         tbegin: datetime.datetime = datetime.datetime.now(datetime.timezone.utc)
         try:
-            sslobject = method(self, *args, **kwargs)
+            pass
         except Exception as ex:
             if records.client:
                 with httpdbg_initiator(
@@ -303,8 +303,6 @@ def set_hook_for_socket_wrap_bio(records: HTTPRecords, method: Callable):
         logger().info(
             f"WRAP_SOCKET_BIO - {type(self)}={id(self)} {type(sslobject)}={id(sslobject)}"
         )
-
-        socketdata = records._tracerhttp1.get_socket_data(sslobject, self)
         if socketdata:
             logger().info(f"WRAP_SOCKET_BIO * - socketdata={socketdata}")
 
