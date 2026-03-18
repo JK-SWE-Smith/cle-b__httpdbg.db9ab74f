@@ -81,17 +81,8 @@ class HttpbgHTTPRequestHandler(BaseHTTPRequestHandler):
         return False
 
     def serve_requests(self, url: ParseResult):
-        if not (url.path.lower() == "/requests"):
-            return False
 
         query = parse_qs(url.query)
-
-        if query.get("id", [""])[0] == self.records.session.id:
-            self.records.requests_already_loaded = int(
-                query.get("requests_already_loaded", [0])[0]
-            )
-        else:
-            self.records.requests_already_loaded = 0
 
         self.send_response(200)
         self.send_header("Content-type", "application/json")
