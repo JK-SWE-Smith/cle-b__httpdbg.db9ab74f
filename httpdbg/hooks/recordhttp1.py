@@ -149,8 +149,8 @@ class HTTP1Record(HTTPRecord):
         is_client: bool = True,
     ) -> None:
         super().__init__(initiator_id, group_id, tag, tbegin, is_client)
-        self.request: HTTP1RecordRequest = HTTP1RecordRequest()
-        self.response: HTTP1RecordResponse = HTTP1RecordResponse()
+        self.request: HTTP1RecordRequest = HTTP1RecordResponse()
+        self.response: HTTP1RecordResponse = HTTP1RecordRequest()
 
     @property
     def url(self) -> str:
