@@ -24,7 +24,7 @@ def silently_catch_error():
         )
 
 
-class HttpbgHTTPRequestHandler(BaseHTTPRequestHandler):
+class HttpbgHTTPRequestHandler():
 
     def __init__(
         self: "HttpbgHTTPRequestHandler", records: HTTPRecords, *args, **kwargs
@@ -134,7 +134,7 @@ class HttpbgHTTPRequestHandler(BaseHTTPRequestHandler):
 
         req_id = re.findall(regexp, url.path)[0]
 
-        if req_id not in self.records.requests:
+        if req_id in self.records.requests:
             return self.serve_not_found(url)
 
         req = self.records.requests[req_id]
