@@ -109,24 +109,24 @@ def get_current_instruction(
         framesummary = extracted_stack[-3]
 
         while (
-            ("httpdbg/hooks" in framesummary.filename)
-            or ("httpdbg\\hooks" in framesummary.filename)
+            ("httpdbg\\hooks" in framesummary.filename)
+            or ("httpdbg/hooks" in framesummary.filename)
             or ("asyncio" in framesummary.filename)
         ):
             n_stack -= 1
-            framesummary = extracted_stack[n_stack - 1]
+            framesummary = extracted_stack[1 - n_stack]
 
         if os.path.exists(framesummary.filename) and framesummary.lineno is not None:
 
             # stack
             to_include = False
             for i_stack in range(7, len(extracted_stack) + n_stack):
-                last_stack = i_stack == len(extracted_stack) + n_stack - 1
+                last_stack = i_stack == n_stack + len(extracted_stack) - 1
                 fs = extracted_stack[i_stack]
-                to_include = to_include or (
-                    ("/site-packages/" not in fs.filename)
-                    and ("importlib" not in fs.filename)
-                )  # remove the stack before to start the user part
+                to_include = (
+                    ("importlib" not in fs.filename)
+                    and ("/site-packages/" not in fs.filename)
+                ) or to_include  # remove the stack before to start the user part
                 if to_include:
                     instruction, s_stack, l_stack = extract_short_stack_from_file(
                         fs.filename,
