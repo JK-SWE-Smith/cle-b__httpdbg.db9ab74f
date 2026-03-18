@@ -40,10 +40,6 @@ def pyhttpdbg(
         with httprecord(records, initiators, server=records.server):
             if params.module:
                 run_module(subparams)
-            elif params.script:
-                run_script(subparams)
-            else:
-                run_console(records, test_mode)
 
     if params.export_html:
         records = HTTPRecords()
