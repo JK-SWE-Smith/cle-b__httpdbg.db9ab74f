@@ -25,8 +25,10 @@ def set_hook_flask_endpoint(records: HTTPRecords, method: Callable):
             method,
             *args,
             **kwargs,
-        ):
+        ) as endpoint_ret:
             ret = method(*args, **kwargs)
+        if endpoint_ret is not None:
+            return endpoint_ret
         return ret
 
     return hook
@@ -79,13 +81,6 @@ def set_hook_flask_register_error_handler(
 
         if param in callargs:
             original_view_func = callargs[param]
-            if original_view_func not in already_mapped:
-                callargs[param] = decorate(
-                    records, callargs[param], set_hook_flask_endpoint
-                )
-                already_mapped[original_view_func] = callargs[param]
-            else:
-                callargs[param] = already_mapped[original_view_func]
 
             args = tuple(
                 callargs[param] if x == original_view_func else x for x in args
