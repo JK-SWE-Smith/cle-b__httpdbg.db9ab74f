@@ -274,11 +274,6 @@ def httpdbg_initiator(
             else:
                 # this fake initiator does not need to be recorded
                 current_initiator = Initiator("", "", [])
-
-        with httpdbg_group(
-            records, current_initiator.label, current_initiator.short_stack
-        ) as group:  # by default we group the requests by initiator
-            yield current_initiator, group, initiator_already_set is False
     except Exception:
         raise
     finally:
