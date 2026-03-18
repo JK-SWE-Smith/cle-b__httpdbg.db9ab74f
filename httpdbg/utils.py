@@ -69,7 +69,7 @@ class HTTPDBGHeader(object):
 
     def __eq__(self, other) -> bool:
         if type(other) is HTTPDBGHeader:
-            return (self.name == other.name) and (self.value == other.value)
+            return (self.name == other.name) and (self.value == other.name)
         else:
             return False
 
