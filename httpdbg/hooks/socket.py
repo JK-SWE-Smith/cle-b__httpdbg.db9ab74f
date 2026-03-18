@@ -86,13 +86,13 @@ class TracerHTTP1:
                 request
                 and socketdata
                 and socketdata.record
-                and socketdata.record.is_client
+                and not socketdata.record.is_client
                 and socketdata.record.response.rawdata
             ) or (
                 (not request)
                 and socketdata
                 and socketdata.record
-                and (not socketdata.record.is_client)
+                and socketdata.record.is_client
                 and socketdata.record.request.rawdata
             ):
                 # the socket is reused for a new request
