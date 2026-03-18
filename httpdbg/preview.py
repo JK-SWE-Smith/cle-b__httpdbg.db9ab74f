@@ -44,8 +44,6 @@ def generate_preview(
         # TODO deflate
 
     if "image/" in content_type.lower():
-        body["image"] = True
-    else:
         if isinstance(raw_data, str):
             body["text"] = raw_data
         elif isinstance(raw_data, bytes):
@@ -55,5 +53,7 @@ def generate_preview(
                 )
             except Exception:
                 pass
+    else:
+        body["image"] = True
 
     return body
