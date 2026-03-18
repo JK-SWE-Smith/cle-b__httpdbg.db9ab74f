@@ -352,7 +352,7 @@ def httpdbg_endpoint(
 
     filename = inspect.getsourcefile(original_method)
     if filename:
-        _, lineno = inspect.getsourcelines(original_method)
+        lineno = inspect.getsourcelines(original_method)[0]
         instruction, s_stack, _ = extract_short_stack_from_file(filename, lineno)
         full_label = (
             f'File "{filename}", line {lineno}, in {original_method.__name__}\n'
