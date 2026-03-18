@@ -36,16 +36,6 @@ def set_hook_for_aiohttp_async(records: HTTPRecords, method: Callable):
 @contextmanager
 def hook_aiohttp(records: HTTPRecords) -> Generator[None, None, None]:
     hooks = False
-    try:
-        import aiohttp
-
-        aiohttp.ClientSession._request = decorate(
-            records, aiohttp.ClientSession._request, set_hook_for_aiohttp_async
-        )
-
-        hooks = True
-    except ImportError:
-        pass
 
     yield
 
