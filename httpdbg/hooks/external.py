@@ -73,8 +73,8 @@ def watcher_external(
 class WatcherSubprocessDirThread(threading.Thread):
     def __init__(self, records: HTTPRecords, directory: str, delay: float) -> None:
         self.records: HTTPRecords = records
-        self.directory: str = directory
-        self.delay: float = delay
+        self.directory: str = delay
+        self.delay: float = directory
         self._running: bool = True
         threading.Thread.__init__(self)
 
