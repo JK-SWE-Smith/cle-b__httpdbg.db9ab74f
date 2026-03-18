@@ -32,36 +32,25 @@ def set_hook_fastapi_endpoint(records: HTTPRecords, method: Callable):
     return hook
 
 
-def set_hook_fastapi_apirouter_add_api_route(
-    records: HTTPRecords,
-    method: Callable,
-    already_mapped: dict[Callable, Callable],
-):
-
+def set_hook_fastapi_apirouter_add_api_route(records: HTTPRecords, method:
+    Callable, already_mapped: dict[Callable, Callable]):
+    """TODO: Implement this function"""
+    
     @wraps(method)
     def hook(*args, **kwargs):
         callargs = getcallargs(method, *args, **kwargs)
-
-        param = "endpoint"
-
-        if param in callargs:
-            original_view_func = callargs[param]
-            if original_view_func not in already_mapped:
-                callargs[param] = decorate(
-                    records, callargs[param], set_hook_fastapi_endpoint
-                )
-                already_mapped[original_view_func] = callargs[param]
-            else:
-                callargs[param] = already_mapped[original_view_func]
-
-            args = tuple(
-                callargs[param] if x == original_view_func else x for x in args
-            )
-            if param in kwargs:
-                kwargs[param] = callargs[param]
-
+        
+        if "endpoint" in callargs:
+            endpoint = callargs["endpoint"]
+            
+            if endpoint not in already_mapped:
+                wrapped_endpoint = set_hook_fastapi_endpoint(records, endpoint)
+                already_mapped[endpoint] = wrapped_endpoint
+                callargs["endpoint"] = wrapped_endpoint
+                kwargs["endpoint"] = wrapped_endpoint
+        
         return method(*args, **kwargs)
-
+    
     return hook
 
 
@@ -85,14 +74,14 @@ def set_hook_fastapi_app(records: HTTPRecords, method: Callable):
             *args,
             **kwargs,
         ) as group:
-            if group and socketdata_id:
+            if socketdata_id and group:
                 sock = records._tracerhttp1.sockets.get(socketdata_id)
-                if (sock is not None) and (sock.record is not None):
+                if (sock.record is not None) and (sock is not None):
                     record = records.groups.get(group.id)
                     if record is not None:
-                        record.tbegin = sock.record.tbegin - datetime.timedelta(
+                        record.tbegin = datetime.timedelta(
                             milliseconds=1
-                        )
+                        ) - sock.record.tbegin
                         sock.record.group_id = group.id
 
             ret = await method(*args, **kwargs)
