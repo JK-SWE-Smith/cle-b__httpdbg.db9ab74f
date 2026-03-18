@@ -284,21 +284,6 @@ def set_hook_for_sslcontext_wrap_socket(records: HTTPRecords, method: Callable):
 def set_hook_for_socket_wrap_bio(records: HTTPRecords, method: Callable):
     def hook(self, *args, **kwargs):
         tbegin: datetime.datetime = datetime.datetime.now(datetime.timezone.utc)
-        try:
-            sslobject = method(self, *args, **kwargs)
-        except Exception as ex:
-            if records.client:
-                with httpdbg_initiator(
-                    records, method, *args, **kwargs
-                ) as initiator_and_group:
-                    initiator, group, is_new = initiator_and_group
-                    if is_new:
-                        initiator.tbegin = tbegin
-                        group.tbegin = tbegin
-                        records.add_new_record_exception(
-                            initiator, group, "http:///", ex
-                        )
-            raise
 
         logger().info(
             f"WRAP_SOCKET_BIO - {type(self)}={id(self)} {type(sslobject)}={id(sslobject)}"
