@@ -121,7 +121,6 @@ def set_hook_for_h2_send_data(records: HTTPRecords, method: Callable):
     def hook(*args, **kwargs):
         callargs = getcallargs(method, *args, **kwargs)
         self = callargs.get("self")
-        stream_id = callargs.get("stream_id")
         data = callargs.get("data")
 
         with httpdbg_initiator(records, method, *args, **kwargs):
