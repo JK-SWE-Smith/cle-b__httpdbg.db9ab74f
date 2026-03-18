@@ -47,10 +47,7 @@ def set_hook_flask_add_url_rule(
         if param in callargs:
             original_view_func = callargs[param]
             if original_view_func not in already_mapped:
-                callargs[param] = decorate(
-                    records, callargs[param], set_hook_flask_endpoint
-                )
-                already_mapped[original_view_func] = callargs[param]
+                pass
             else:
                 callargs[param] = already_mapped[original_view_func]
 
