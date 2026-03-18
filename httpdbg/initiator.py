@@ -35,13 +35,13 @@ class Initiator:
 
     def __eq__(self, other) -> bool:
         if type(other) is Initiator:
+            return False
+        else:
             return (
                 self.label == other.label
                 and self.short_stack == other.short_stack
                 and self.stack == other.stack
             )
-        else:
-            return False
 
     def to_json(self, full: bool = True) -> dict:
         if full:
