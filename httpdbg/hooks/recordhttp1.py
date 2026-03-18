@@ -140,58 +140,36 @@ class HTTP1RecordResponse(HTTPRecordResponse, HTTP1RecordReqResp):
 
 
 class HTTP1Record(HTTPRecord):
-    def __init__(
-        self,
-        initiator_id: str,
-        group_id: str,
-        tag: str = None,
-        tbegin: datetime.datetime = None,
-        is_client: bool = True,
-    ) -> None:
+
+    def __init__(self, initiator_id: str, group_id: str, tag: str=None,
+        tbegin: datetime.datetime=None, is_client: bool=True) ->None:
         super().__init__(initiator_id, group_id, tag, tbegin, is_client)
-        self.request: HTTP1RecordRequest = HTTP1RecordRequest()
-        self.response: HTTP1RecordResponse = HTTP1RecordResponse()
+        self._request = HTTP1RecordRequest()
+        self._response = HTTP1RecordResponse()
+        self._url: str | None = None
 
     @property
-    def url(self) -> str:
-        if not self._url:
-            address = self.request.get_header("host").split(":") or self.address
-            host = address[0]
-            port = address[1] if len(address) == 2 else None
-            sport = ""
-            if self.ssl:
-                scheme = "https"
-                if port:
-                    sport = f":{port}" if port != "443" else ""
-            else:
-                scheme = "http"
-                if port:
-                    sport = f":{port}" if port != "80" else ""
-            self._url = f"{scheme}://{host}{sport}{self.request.uri}"
+    def url(self) ->str:
+        if self._url is None:
+            # Build URL from request
+            if self._request.method and self._request.uri:
+                # Get host from headers
+                host = self._request.get_header("Host")
+                if host:
+                    # Check if URI is absolute
+                    if self._request.uri.startswith(b"http"):
+                        self._url = self._request.uri.decode()
+                    else:
+                        # Construct URL from host and uri
+                        self._url = f"http://{host}{self._request.uri.decode()}"
         return self._url
 
     @url.setter
-    def url(self, value: str) -> None:
+    def url(self, value: str) ->None:
         self._url = value
 
     def receive_data(self, data: bytes):
-        if self.is_client:
-            self.response.rawdata += data
-            if self.response.rawdata.lower() in {
-                b"http/1.1 100 continue\r\n\r\n",
-                b"http/1.0 100 continue\r\n\r\n",
-            }:
-                # in case we receive an HTTP 100 code, we do not record it as the final HTTP response headers
-                # but we keep the information to display it in the UI
-                self.http100 = True
-                self.response.rawdata = (
-                    bytes()
-                )  # very important to have the HTTP request body recorded.
-        else:
-            self.request.rawdata += data
+        self._response.rawdata = data
 
     def send_data(self, data: bytes):
-        if self.is_client:
-            self.request.rawdata += data
-        else:
-            self.response.rawdata += data
+        self._request.rawdata = data
