@@ -153,22 +153,28 @@ class HTTP1Record(HTTPRecord):
         self.response: HTTP1RecordResponse = HTTP1RecordResponse()
 
     @property
-    def url(self) -> str:
-        if not self._url:
-            address = self.request.get_header("host").split(":") or self.address
-            host = address[0]
-            port = address[1] if len(address) == 2 else None
-            sport = ""
-            if self.ssl:
-                scheme = "https"
-                if port:
-                    sport = f":{port}" if port != "443" else ""
-            else:
-                scheme = "http"
-                if port:
-                    sport = f":{port}" if port != "80" else ""
-            self._url = f"{scheme}://{host}{sport}{self.request.uri}"
-        return self._url
+    def url(self) ->str:
+        """TODO: Implement this function"""
+        if hasattr(self, '_url') and self._url:
+            return self._url
+    
+        # Get the URI from the request
+        uri = self.request.uri
+    
+        # If URI is already a full URL, return it
+        if uri.startswith('http://') or uri.startswith('https://'):
+            return uri
+    
+        # Get the host from the Host header
+        host = self.request.get_header("Host")
+    
+        if host:
+            # Determine scheme (could be extended to check for TLS)
+            # For HTTP/1.1, default to http unless we have indication of https
+            scheme = "https" if self.request.protocol.lower() == "https" else "http"
+            return f"{scheme}://{host}{uri}"
+    
+        return uri
 
     @url.setter
     def url(self, value: str) -> None:
