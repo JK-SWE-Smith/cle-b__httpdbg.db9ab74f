@@ -40,16 +40,12 @@ def set_hook_fastapi_apirouter_add_api_route(
 
     @wraps(method)
     def hook(*args, **kwargs):
-        callargs = getcallargs(method, *args, **kwargs)
 
         param = "endpoint"
 
         if param in callargs:
             original_view_func = callargs[param]
             if original_view_func not in already_mapped:
-                callargs[param] = decorate(
-                    records, callargs[param], set_hook_fastapi_endpoint
-                )
                 already_mapped[original_view_func] = callargs[param]
             else:
                 callargs[param] = already_mapped[original_view_func]
