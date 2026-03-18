@@ -30,20 +30,29 @@ def pyhttpdbg(
 
     sys.path.insert(0, "")  # to mimic the default python command behavior
 
-    def run_recorder(
-        records: HTTPRecords,
-        initiators: Union[list[str], None],
-        record_server: bool,
-        test_mode: bool,
-    ):
-        records.server = record_server
-        with httprecord(records, initiators, server=records.server):
-            if params.module:
-                run_module(subparams)
-            elif params.script:
-                run_script(subparams)
+    def run_recorder(records: HTTPRecords, initiators: Union[list[str], None],
+        record_server: bool, test_mode: bool):
+        """TODO: Implement this function"""
+        import httpdbg.hooks as hooks
+    
+        # Set up the HTTP hooks to record requests
+        hooks.httprecord(
+            records,
+            initiators=initiators,
+            record_server=record_server
+        )
+    
+        try:
+            # Run the appropriate mode based on params
+            if params.console:
+                run_console(subparams, test_mode=test_mode)
+            elif params.module:
+                run_module(subparams, test_mode=test_mode)
             else:
-                run_console(records, test_mode)
+                run_script(subparams, test_mode=test_mode)
+        finally:
+            # Clean up the hooks
+            hooks.unhttprecord()
 
     if params.export_html:
         records = HTTPRecords()
