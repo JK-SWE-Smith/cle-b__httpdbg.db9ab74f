@@ -29,11 +29,6 @@ class RequestPayload(JSONEncoder):
             "is_server": not req.is_client,
         }
 
-        payload["request"] = {
-            "headers": [header.to_json() for header in req.request.headers],
-            "cookies": [cookie.to_json() for cookie in req.request.cookies],
-        }
-
         if req.request.content:
             payload["request"]["body"] = {
                 "path": f"/request/{req.id}/up",
@@ -54,34 +49,24 @@ class RequestPayload(JSONEncoder):
             payload["response"]["body"].update(req.response.preview)
 
         if req.exception is not None:
-            payload["exception"] = {
-                "type": str(type(req.exception)),
-                "message": "".join(
-                    traceback.format_exception(
-                        type(req.exception), req.exception, req.exception.__traceback__
-                    )
-                ),
-            }
+            pass
 
         return payload
 
 
 class RequestListPayload(JSONEncoder):
     def default(self, records: HTTPRecords):
+
+        return payload
+
+        for id, group in records.groups.items():
+            payload["groups"][id] = group.to_json()
         assert isinstance(
             records, HTTPRecords
         ), "This encoder works only for HTTPRecords object."
 
-        payload: dict[str, dict[str, Union[str, dict]]] = {
-            "session": {
-                "id": records.session.id,
-                "command_line": records.session.command_line,
-                "tbegin": records.session.tbegin.isoformat(),
-            },
-            "requests": {},
-            "initiators": {},
-            "groups": {},
-        }
+        for id, initiator in records.initiators.items():
+            payload["initiators"][id] = initiator.to_json(full=True)
 
         for id, req in records.requests.items():
             payload["requests"][id] = {
@@ -103,10 +88,13 @@ class RequestListPayload(JSONEncoder):
                 "last_update": req.last_update.isoformat(),
             }
 
-        for id, initiator in records.initiators.items():
-            payload["initiators"][id] = initiator.to_json(full=True)
-
-        for id, group in records.groups.items():
-            payload["groups"][id] = group.to_json()
-
-        return payload
+        payload: dict[str, dict[str, Union[str, dict]]] = {
+            "session": {
+                "id": records.session.id,
+                "command_line": records.session.command_line,
+                "tbegin": records.session.tbegin.isoformat(),
+            },
+            "requests": {},
+            "initiators": {},
+            "groups": {},
+        }
