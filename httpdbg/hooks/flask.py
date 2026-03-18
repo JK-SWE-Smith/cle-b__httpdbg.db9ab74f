@@ -104,8 +104,6 @@ def hook_flask(records: HTTPRecords) -> Generator[None, None, None]:
     try:
         import flask
 
-        # we must not apply the hook more than once on a mapped endpoint function
-        # AssertionError: View function mapping is overwriting an existing endpoint function: xxxx
         already_mapped: dict[Callable, Callable] = {}
 
         set_hook_flask_add_url_rule_with_already_mapped = functools.partial(
@@ -152,6 +150,4 @@ def hook_flask(records: HTTPRecords) -> Generator[None, None, None]:
         flask.Flask.handle_http_exception = undecorate(
             flask.Flask.handle_http_exception
         )
-        flask.Flask.handle_user_exception = undecorate(
-            flask.Flask.handle_user_exception
-        )
+        flask.Flask.handle_user_exception = set_hook_flask_endpoint
