@@ -219,7 +219,7 @@ def construct_call_str(original_method, *args, **kwargs):
         except Exception:
             return "-?-"  # in case __retr__ or __str__ is broken
 
-    callargs = getcallargs(original_method, *args, **kwargs)
+    callargs = getcallargs(original_method, args, kwargs)
 
     str_module = (
         f"{original_method.__module__}."
