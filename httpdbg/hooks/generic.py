@@ -193,11 +193,6 @@ def list_callables_from_class(
                     if inspect.iscoroutinefunction(
                         imported_module.__dict__[classname].__dict__[name]
                     ):
-                        hook = decorate(
-                            records,
-                            imported_module.__dict__[classname].__dict__[name],
-                            set_hook_for_generic_async,
-                        )
                         setattr(
                             imported_module.__dict__[classname], name, hook
                         )  # TypeError: 'mappingproxy' object does not support item assignment
@@ -206,11 +201,6 @@ def list_callables_from_class(
                     elif inspect.isfunction(
                         imported_module.__dict__[classname].__dict__[name]
                     ):
-                        hook = decorate(
-                            records,
-                            imported_module.__dict__[classname].__dict__[name],
-                            set_hook_for_generic,
-                        )
                         setattr(imported_module.__dict__[classname], name, hook)
                         callables.append(hook)
     except Exception as ex:
