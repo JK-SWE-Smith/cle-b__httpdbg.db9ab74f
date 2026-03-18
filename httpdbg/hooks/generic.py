@@ -143,25 +143,6 @@ def list_callables_from_module(records: HTTPRecords, module: str) -> list[Any]:
                         set_hook_for_generic_async,
                     )
                     callables.append(imported_module.__dict__[name])
-
-                elif inspect.isfunction(imported_module.__dict__[name]):
-                    if name.startswith("pytest_"):
-                        # An error occurs when executing the pytest module if a pytest hook is included in a package selected as initiator
-                        # (ex: pyhttpdbg -i package_with_conftest_that_contains_pytest_hooks -m pytest test_hello.py).
-                        # => TypeError: pytest_addoption() missing 1 required positional argument: 'parser'
-                        # To avoid it, we never add a hook on the pytest hook functions
-                        continue
-                    imported_module.__dict__[name] = decorate(
-                        records,
-                        imported_module.__dict__[name],
-                        set_hook_for_generic,
-                    )
-                    callables.append(imported_module.__dict__[name])
-
-                elif inspect.isclass(imported_module.__dict__[name]):
-                    callables += list_callables_from_class(
-                        records, imported_module, module, name
-                    )
     except Exception as ex:
         logger().info(f"LIST_CALLABLES_FROM_MODULE {module} - error - {str(ex)}")
 
@@ -175,47 +156,5 @@ def list_callables_from_class(
     classname: str,
 ) -> list[Any]:
     callables = []
-
-    try:
-        logger().info(f"LIST_CALLABLES_FROM_CLASS {module}.{classname}")
-        for name in imported_module.__dict__[classname].__dict__.keys():
-            from_module = getattr(
-                imported_module.__dict__[classname].__dict__[name], "__module__", ""
-            )
-            if from_module and from_module.startswith(module):
-                if name == "teardown_method":
-                    # An error occurs when executing the pytest module if a test class inherits from a class included in a
-                    # package selected as initiator (ex: pyhttpdbg -i package_with_base_test_class -m pytest test_with_class.py).
-                    # => TypeError: BaseTestClass.teardown_method() takes 1 positional argument but 2 were given
-                    # To avoid it, we never add a hook on the "teardown_method" methods
-                    continue
-                if not name.startswith("__"):
-                    if inspect.iscoroutinefunction(
-                        imported_module.__dict__[classname].__dict__[name]
-                    ):
-                        hook = decorate(
-                            records,
-                            imported_module.__dict__[classname].__dict__[name],
-                            set_hook_for_generic_async,
-                        )
-                        setattr(
-                            imported_module.__dict__[classname], name, hook
-                        )  # TypeError: 'mappingproxy' object does not support item assignment
-                        callables.append(hook)
-
-                    elif inspect.isfunction(
-                        imported_module.__dict__[classname].__dict__[name]
-                    ):
-                        hook = decorate(
-                            records,
-                            imported_module.__dict__[classname].__dict__[name],
-                            set_hook_for_generic,
-                        )
-                        setattr(imported_module.__dict__[classname], name, hook)
-                        callables.append(hook)
-    except Exception as ex:
-        logger().info(
-            f"LIST_CALLABLES_FROM_CLASS {module}.{classname} - error - {str(ex)}"
-        )
 
     return callables
