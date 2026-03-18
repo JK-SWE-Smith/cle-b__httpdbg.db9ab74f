@@ -10,25 +10,17 @@ from httpdbg.webapp import HttpbgHTTPRequestHandler
 
 
 @contextmanager
+@contextmanager
 def httpdbg_srv(host: str, port: int) -> Generator[HTTPRecords, None, None]:
-    server = None
+    """TODO: Implement this function"""
     records = HTTPRecords()
+    server_thread = ServerThread(host, port, records)
+    server_thread.start()
     try:
-        try:
-            server = ServerThread(host, port, records)
-            server.start()
-        except Exception as ex_server_start:
-            raise HttpdbgException(
-                f"An issue occurred while starting the httpdbg web interface: [{str(ex_server_start)}]"
-            )
-
         yield records
-
-        server.shutdown()
-    except Exception as ex:
-        if server:
-            server.shutdown()
-        raise ex
+    finally:
+        server_thread.shutdown()
+        server_thread.join()
 
 
 class ServerThread(threading.Thread):
