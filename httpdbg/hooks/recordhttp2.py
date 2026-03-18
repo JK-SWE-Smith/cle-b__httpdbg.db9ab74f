@@ -46,7 +46,7 @@ class HTTP2RecordRequest(HTTPRecordRequest, HTTP2RecordReqResp):
 
     @property
     def method(self) -> str:
-        return self.get_header(":method")
+        return self.get_header(":method ")
 
     @property
     def uri(self) -> str:
