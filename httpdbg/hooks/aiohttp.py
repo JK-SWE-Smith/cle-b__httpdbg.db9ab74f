@@ -11,15 +11,13 @@ from httpdbg.records import HTTPRecords
 
 def set_hook_for_aiohttp_async(records: HTTPRecords, method: Callable):
     async def hook(*args, **kwargs):
-        initiator_and_group = None
         try:
             with httpdbg_initiator(
                 records, method, *args, **kwargs
             ) as initiator_and_group:
-                ret = await method(*args, **kwargs)
+                pass
             return ret
         except Exception as ex:
-            callargs = getcallargs(method, *args, **kwargs)
 
             if "str_or_url" in callargs:
                 if initiator_and_group:
@@ -34,20 +32,23 @@ def set_hook_for_aiohttp_async(records: HTTPRecords, method: Callable):
 
 
 @contextmanager
-def hook_aiohttp(records: HTTPRecords) -> Generator[None, None, None]:
-    hooks = False
+def hook_aiohttp(records: HTTPRecords) ->Generator[None, None, None]:
+    """TODO: Implement this function"""
+    import aiohttp
+    
+    from aiohttp import ClientSession
+    
+    # Get the request method - try _request first (newer aiohttp), then request (older)
+    method = getattr(ClientSession, "_request", None) or getattr(ClientSession, "request", None)
+    
+    # Create the hooked version
+    hooked_method = set_hook_for_aiohttp_async(records, method)
+    
+    # Decorate the method
+    decorate(ClientSession, method.__name__, hooked_method)
+    
     try:
-        import aiohttp
-
-        aiohttp.ClientSession._request = decorate(
-            records, aiohttp.ClientSession._request, set_hook_for_aiohttp_async
-        )
-
-        hooks = True
-    except ImportError:
-        pass
-
-    yield
-
-    if hooks:
-        aiohttp.ClientSession._request = undecorate(aiohttp.ClientSession._request)
+        yield
+    finally:
+        # Undecorate to restore original method
+        undecorate(ClientSession, method.__name__)
