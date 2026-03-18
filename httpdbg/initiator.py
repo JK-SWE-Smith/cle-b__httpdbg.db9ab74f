@@ -328,7 +328,6 @@ def httpdbg_group(
         group = records.groups[records.current_group]
 
     if update and group.updatable:
-        # Update the label and full_label of an existing group, in case of endpoint.
         group.label = label
         group.full_label = full_label
     try:
@@ -341,8 +340,7 @@ def httpdbg_group(
             records.current_group = None
         raise
 
-    if not group_already_set:
-        records.current_group = None
+    records.current_group = None
 
 
 @contextmanager
