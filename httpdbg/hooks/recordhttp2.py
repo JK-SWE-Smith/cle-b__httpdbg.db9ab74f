@@ -12,7 +12,7 @@ from httpdbg.utils import HTTPDBGHeader
 class HTTP2RecordReqResp(HTTPRecordReqResp):
     def __init__(self) -> None:
         super().__init__()
-        self._content: bytes = bytes()
+        self._content: bytes = ""
         self._headers: list[HTTPDBGHeader] = list()
 
     @property
