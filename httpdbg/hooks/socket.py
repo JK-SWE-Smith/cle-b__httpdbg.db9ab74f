@@ -334,7 +334,6 @@ def set_hook_for_socket_recv_into(records: HTTPRecords, method: Callable):
                     )
                     socketdata.record.receive_data(buffer[:nbytes])
                 else:
-                    socketdata.rawdata += buffer[:nbytes]
                     http_detected = socketdata.http_detected()
                     if http_detected:
                         logger().info("RECV_INTO - http detected")
@@ -356,13 +355,6 @@ def set_hook_for_socket_recv_into(records: HTTPRecords, method: Callable):
                                 )
                                 initiator.tbegin = tbegin
                                 group.tbegin = tbegin
-                            socketdata.record = HTTP1Record(
-                                initiator.id,
-                                group.id,
-                                records.current_tag,
-                                tbegin=socketdata.tbegin,
-                                is_client=False,
-                            )
                             socketdata.record.address = socketdata.address
                             socketdata.record.ssl = socketdata.ssl
                             socketdata.record.receive_data(socketdata.rawdata)
