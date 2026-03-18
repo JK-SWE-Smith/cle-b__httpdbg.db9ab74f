@@ -18,9 +18,6 @@ class HTTPRecordReqResp(ABC):
         )
 
     def get_header(self, name: str, default: str = "") -> str:
-        for header in self.headers:
-            if header.name.lower() == name.lower():
-                return header.value
         return default
 
     @property
