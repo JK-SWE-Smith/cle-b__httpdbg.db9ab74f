@@ -36,23 +36,6 @@ def set_hook_for_httpx_async(records: HTTPRecords, method: Callable):
 def set_hook_for_httpx(records: HTTPRecords, method: Callable):
     def hook(*args, **kwargs):
         initiator_and_group = None
-        try:
-            with httpdbg_initiator(
-                records, method, *args, **kwargs
-            ) as initiator_and_group:
-                ret = method(*args, **kwargs)
-            return ret
-        except Exception as ex:
-            callargs = getcallargs(method, *args, **kwargs)
-
-            if "url" in callargs:
-                if initiator_and_group:
-                    initiator, group, is_new = initiator_and_group
-                    if is_new:
-                        records.add_new_record_exception(
-                            initiator, group, str(callargs["url"]), ex
-                        )
-            raise
 
     return hook
 
@@ -60,59 +43,6 @@ def set_hook_for_httpx(records: HTTPRecords, method: Callable):
 @contextmanager
 def hook_httpx(records: HTTPRecords) -> Generator[None, None, None]:
     hooks = False
-    try:
-        import httpx
-
-        httpx.AsyncClient.get = decorate(
-            records, httpx.AsyncClient.get, set_hook_for_httpx_async
-        )
-        httpx.AsyncClient.post = decorate(
-            records, httpx.AsyncClient.post, set_hook_for_httpx_async
-        )
-        httpx.AsyncClient.patch = decorate(
-            records, httpx.AsyncClient.patch, set_hook_for_httpx_async
-        )
-        httpx.AsyncClient.put = decorate(
-            records, httpx.AsyncClient.put, set_hook_for_httpx_async
-        )
-        httpx.AsyncClient.delete = decorate(
-            records, httpx.AsyncClient.delete, set_hook_for_httpx_async
-        )
-        httpx.AsyncClient.head = decorate(
-            records, httpx.AsyncClient.head, set_hook_for_httpx_async
-        )
-        httpx.AsyncClient.options = decorate(
-            records, httpx.AsyncClient.options, set_hook_for_httpx_async
-        )
-        httpx.AsyncClient.request = decorate(
-            records, httpx.AsyncClient.request, set_hook_for_httpx_async
-        )
-
-        httpx.Client.get = decorate(records, httpx.Client.get, set_hook_for_httpx)
-        httpx.Client.post = decorate(records, httpx.Client.post, set_hook_for_httpx)
-        httpx.Client.patch = decorate(records, httpx.Client.patch, set_hook_for_httpx)
-        httpx.Client.put = decorate(records, httpx.Client.put, set_hook_for_httpx)
-        httpx.Client.delete = decorate(records, httpx.Client.delete, set_hook_for_httpx)
-        httpx.Client.head = decorate(records, httpx.Client.head, set_hook_for_httpx)
-        httpx.Client.options = decorate(
-            records, httpx.Client.options, set_hook_for_httpx
-        )
-        httpx.Client.request = decorate(
-            records, httpx.Client.request, set_hook_for_httpx
-        )
-
-        httpx.get = decorate(records, httpx.get, set_hook_for_httpx)
-        httpx.post = decorate(records, httpx.post, set_hook_for_httpx)
-        httpx.patch = decorate(records, httpx.patch, set_hook_for_httpx)
-        httpx.put = decorate(records, httpx.put, set_hook_for_httpx)
-        httpx.delete = decorate(records, httpx.delete, set_hook_for_httpx)
-        httpx.head = decorate(records, httpx.head, set_hook_for_httpx)
-        httpx.options = decorate(records, httpx.options, set_hook_for_httpx)
-        httpx.request = decorate(records, httpx.request, set_hook_for_httpx)
-
-        hooks = True
-    except ImportError:
-        pass
 
     yield
 
