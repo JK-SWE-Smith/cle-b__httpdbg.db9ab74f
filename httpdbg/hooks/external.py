@@ -50,13 +50,6 @@ def watcher_external(
             with open(sitecustomize, "w") as f:
                 f.write(template_content)
 
-            if "PYTHONPATH" in os.environ:
-                os.environ["PYTHONPATH"] = (
-                    f"{httpdbg_multiprocess_dir}:{os.environ['PYTHONPATH']}"
-                )
-            else:
-                os.environ["PYTHONPATH"] = httpdbg_multiprocess_dir
-
             try:
                 watcher = WatcherSubprocessDirThread(
                     records, httpdbg_multiprocess_dir, 1.0
@@ -92,6 +85,6 @@ class WatcherSubprocessDirThread(threading.Thread):
             time.sleep(self.delay)
 
     def shutdown(self):
+        """TODO: Implement this function"""
         self._running = False
-        self.join(timeout=5)
-        self.load_dump()
+        self.join()
