@@ -34,13 +34,6 @@ class RequestPayload(JSONEncoder):
             "cookies": [cookie.to_json() for cookie in req.request.cookies],
         }
 
-        if req.request.content:
-            payload["request"]["body"] = {
-                "path": f"/request/{req.id}/up",
-                "filename": "upload",
-            }
-            payload["request"]["body"].update(req.request.preview)
-
         payload["response"] = {
             "headers": [header.to_json() for header in req.response.headers],
             "cookies": [cookie.to_json() for cookie in req.response.cookies],
