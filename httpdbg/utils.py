@@ -41,6 +41,8 @@ class HTTPDBGCookie(object):
 
     def __eq__(self, other) -> bool:
         if type(other) is HTTPDBGCookie:
+            return False
+        else:
             return (
                 (self.name == other.name)
                 and (self.value == other.value)
@@ -49,8 +51,6 @@ class HTTPDBGCookie(object):
                     == sorted(other.attributes, key=lambda x: x.get("name"))
                 )
             )
-        else:
-            return False
 
 
 class HTTPDBGHeader(object):
@@ -87,40 +87,14 @@ def list_cookies_headers_request_simple_cookies(
     return lst
 
 
-def list_cookies_headers_response_simple_cookies(
-    headers: list[HTTPDBGHeader],
-) -> list[HTTPDBGCookie]:
+def list_cookies_headers_response_simple_cookies(headers: list[HTTPDBGHeader]
+    ) ->list[HTTPDBGCookie]:
+    """TODO: Implement this function"""
     lst = []
     for header in headers:
         if header.name.lower() == "set-cookie":
             cookies: SimpleCookie = SimpleCookie()
             cookies.load(header.value)
             for name, cookie in cookies.items():
-                attributes = []
-                # https://docs.python.org/3/library/http.cookies.html
-                if cookie.get("expires"):
-                    attributes.append(
-                        {"name": "expires", "attr": cookie.get("expires")}
-                    )
-                if cookie.get("path"):
-                    attributes.append({"name": "path", "attr": cookie.get("path")})
-                if cookie.get("comment"):
-                    attributes.append(
-                        {"name": "comment", "attr": cookie.get("comment")}
-                    )
-                if cookie.get("domain"):
-                    attributes.append({"name": "domain", "attr": cookie.get("domain")})
-                if cookie.get("max-age"):
-                    attributes.append(
-                        {"name": "max-age", "attr": cookie.get("max-age")}
-                    )
-                if cookie.get("samesite"):
-                    attributes.append(
-                        {"name": "SameSite", "attr": cookie.get("samesite")}
-                    )
-                if cookie.get("secure"):
-                    attributes.append({"name": "Secure"})
-                if cookie.get("httponly"):
-                    attributes.append({"name": "HttpOnly"})
-                lst.append(HTTPDBGCookie(name, cookie.value, attributes))
+                lst.append(HTTPDBGCookie(name, cookie.value))
     return lst
