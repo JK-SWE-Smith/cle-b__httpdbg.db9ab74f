@@ -163,8 +163,6 @@ def set_hook_for_h2_receive_data(records: HTTPRecords, method: Callable):
                         headers,
                         is_client=False,
                     )
-                    if record and (record.is_client is False) and records.server:
-                        records.requests[record.id] = record
 
             elif isinstance(event, h2.events.ResponseReceived):
                 stream_id = event.stream_id
@@ -176,15 +174,6 @@ def set_hook_for_h2_receive_data(records: HTTPRecords, method: Callable):
                     records._tracerhttp2.receive_headers(
                         initiator.id, group.id, id(self), stream_id, headers
                     )
-
-            elif isinstance(event, h2.events.DataReceived):
-                stream_id = event.stream_id
-                data = event.data
-                if all(x is not None for x in (self, stream_id, data)):
-                    logger().debug(
-                        f"H2 receive_data data - self={id(self)} steam_id={stream_id} data={data[:20]!r}"
-                    )
-                    records._tracerhttp2.receive_data(id(self), stream_id, data)
 
         return ret
 
