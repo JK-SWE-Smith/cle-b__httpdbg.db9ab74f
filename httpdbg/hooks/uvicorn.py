@@ -58,7 +58,6 @@ def set_hook_uvicorn_data_received(records: HTTPRecords, method: Callable):
             if socketdata.record:
                 socketdata.record.receive_data(data)
             else:
-                socketdata.rawdata += data
                 http_detected = socketdata.http_detected()
                 if http_detected:
                     logger().info("UVICORN - http detected")
@@ -83,10 +82,11 @@ def set_hook_uvicorn_data_received(records: HTTPRecords, method: Callable):
                         )
                         socketdata.record.address = socketdata.address
                         socketdata.record.ssl = socketdata.ssl
+                        socketdata.rawdata += data
                         socketdata.record.receive_data(socketdata.rawdata)
                         if records.server:
                             records.requests[socketdata.record.id] = socketdata.record
-                elif http_detected is False:  # if None, there is nothing to do
+                elif http_detected is False:
                     records._tracerhttp1.mark_as_not_a_http_request(self)
 
         return method(self, data)
@@ -99,24 +99,6 @@ def hook_uvicorn(records: HTTPRecords) -> Generator[None, None, None]:
     hooks = False
     try:
         import uvicorn.protocols.http.httptools_impl
-
-        uvicorn.protocols.http.httptools_impl.HttpToolsProtocol.connection_made = (
-            decorate(
-                records,
-                uvicorn.protocols.http.httptools_impl.HttpToolsProtocol.connection_made,
-                set_hook_uvicorn_connection_made,
-            )
-        )
-
-        uvicorn.protocols.http.httptools_impl.HttpToolsProtocol.data_received = (
-            decorate(
-                records,
-                uvicorn.protocols.http.httptools_impl.HttpToolsProtocol.data_received,
-                set_hook_uvicorn_data_received,
-            )
-        )
-
-        hooks = True
     except ImportError:
         pass
 
