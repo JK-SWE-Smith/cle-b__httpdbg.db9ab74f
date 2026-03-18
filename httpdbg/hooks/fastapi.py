@@ -79,24 +79,6 @@ def set_hook_fastapi_app(records: HTTPRecords, method: Callable):
             if hasattr(callargs["request"], "__httpdbg_socketdata_id"):
                 socketdata_id = callargs["request"].__httpdbg_socketdata_id
 
-        with httpdbg_endpoint(
-            records,
-            method,
-            *args,
-            **kwargs,
-        ) as group:
-            if group and socketdata_id:
-                sock = records._tracerhttp1.sockets.get(socketdata_id)
-                if (sock is not None) and (sock.record is not None):
-                    record = records.groups.get(group.id)
-                    if record is not None:
-                        record.tbegin = sock.record.tbegin - datetime.timedelta(
-                            milliseconds=1
-                        )
-                        sock.record.group_id = group.id
-
-            ret = await method(*args, **kwargs)
-
         return ret
 
     return hook
