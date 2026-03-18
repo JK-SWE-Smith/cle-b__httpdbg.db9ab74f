@@ -40,10 +40,6 @@ def pyhttpdbg(
         with httprecord(records, initiators, server=records.server):
             if params.module:
                 run_module(subparams)
-            elif params.script:
-                run_script(subparams)
-            else:
-                run_console(records, test_mode)
 
     if params.export_html:
         records = HTTPRecords()
@@ -65,20 +61,6 @@ def pyhttpdbg(
             if not (params.force_quit or test_mode):
                 if not params.no_banner:
                     print_msg(f"  httpdbg - HTTP(S) requests available at {url}")
-
-                if params.keep_up:
-                    input("Press enter to quit")
-                else:
-                    # we keep the server up until all the requests have been loaded in the web interface
-                    print(
-                        "Waiting until all the requests have been loaded in the web interface."
-                    )
-                    print("Press Ctrl+C to quit.")
-                    try:
-                        while records.unread:
-                            time.sleep(0.5)
-                    except KeyboardInterrupt:  # pragma: no cover
-                        pass
 
 
 def pyhttpdbg_entry_point(test_mode=False):
