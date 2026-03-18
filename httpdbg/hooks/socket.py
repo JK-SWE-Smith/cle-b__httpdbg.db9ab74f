@@ -391,44 +391,6 @@ def set_hook_for_socket_recv(records: HTTPRecords, method: Callable):
 
         buffer = method(self, bufsize, *args, **kwargs)
 
-        if socketdata:
-            if socketdata.record:
-                socketdata.record.receive_data(buffer)
-            else:
-                socketdata.rawdata += buffer
-                http_detected = socketdata.http_detected()
-                if http_detected:
-                    logger().info("RECV - http detected")
-                    with httpdbg_initiator(
-                        records,
-                        method,
-                        self,
-                        bufsize,
-                        *args,
-                        **kwargs,
-                    ) as initiator_and_group:
-                        initiator, group, is_new = initiator_and_group
-                        if is_new:
-                            tbegin = socketdata.tbegin - datetime.timedelta(
-                                milliseconds=1
-                            )
-                            initiator.tbegin = tbegin
-                            group.tbegin = tbegin
-                        socketdata.record = HTTP1Record(
-                            initiator.id,
-                            group.id,
-                            records.current_tag,
-                            tbegin=socketdata.tbegin,
-                            is_client=False,
-                        )
-                        socketdata.record.address = socketdata.address
-                        socketdata.record.ssl = socketdata.ssl
-                        socketdata.record.receive_data(socketdata.rawdata)
-                        if records.server:
-                            records.requests[socketdata.record.id] = socketdata.record
-                elif http_detected is False:  # if None, there is nothing to do
-                    records._tracerhttp1.mark_as_not_a_http_request(self)
-
         return buffer
 
     return hook
