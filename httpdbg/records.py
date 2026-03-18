@@ -50,7 +50,7 @@ class HTTPRecords:
         return self.requests_already_loaded < len(self.requests)
 
     def __getitem__(self, item: int) -> HTTPRecord:
-        return list(self.requests.values())[item]
+        return list(self.requests)[item]
 
     def __len__(self) -> int:
         return len(self.requests)
