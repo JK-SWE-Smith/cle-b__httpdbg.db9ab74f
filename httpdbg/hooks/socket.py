@@ -247,33 +247,36 @@ def set_hook_for_ssl_wrap_socket(records: HTTPRecords, method: Callable):
 # what: Wrap an existing Python socket sock and return an instance of SSLContext.sslsocket_class (default SSLSocket).
 # action: Link the socket and the sslsocket
 def set_hook_for_sslcontext_wrap_socket(records: HTTPRecords, method: Callable):
-    def hook(self, sock, *args, **kwargs):
-        tbegin: datetime.datetime = datetime.datetime.now(datetime.timezone.utc)
-        try:
-            sslsocket = method(self, sock, *args, **kwargs)
-        except Exception as ex:
-            if records.client:
-                with httpdbg_initiator(
-                    records, method, *args, **kwargs
-                ) as initiator_and_group:
-                    initiator, group, is_new = initiator_and_group
-                    if is_new:
-                        initiator.tbegin = tbegin
-                        group.tbegin = tbegin
-                        records.add_new_record_exception(
-                            initiator, group, "http:///", ex
-                        )
-            raise
+    def set_hook_for_sslcontext_wrap_socket(records: HTTPRecords, method: Callable):
+        def hook(self, sock, *args, **kwargs):
+            tbegin: datetime.datetime = datetime.datetime.now(datetime.timezone.utc)
+            try:
+                sslsocket = method(self, sock, *args, **kwargs)
+            except Exception as ex:
+                if records.client:
+                    with httpdbg_initiator(
+                        records, method, *args, **kwargs
+                    ) as initiator_and_group:
+                        initiator, group, is_new = initiator_and_group
+                        if is_new:
+                            initiator.tbegin = tbegin
+                            group.tbegin = tbegin
+                            records.add_new_record_exception(
+                                initiator, group, "http:///", ex
+                            )
+                raise
 
-        logger().info(
-            f"WRAP_SOCKET (SSLContext) - {type(self)}={id(self)}  {type(sock)}={id(sock)} {type(sslsocket)}={id(sslsocket)}"
-        )
+            logger().info(
+                f"WRAP_SOCKET - {type(sock)}={id(sock)} {type(sslsocket)}={id(sslsocket)}"
+            )
 
-        socketdata = records._tracerhttp1.move_socket_data(sslsocket, sock)
-        if socketdata:
-            logger().info(f"WRAP_SOCKET (SSLContext) * - socketdata={socketdata}")
+            socketdata = records._tracerhttp1.move_socket_data(sslsocket, sock)
+            if socketdata:
+                logger().info(f"WRAP_SOCKET * - socketdata={socketdata}")
 
-        return sslsocket
+            return sslsocket
+
+        return hook
 
     return hook
 
