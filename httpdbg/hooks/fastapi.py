@@ -39,28 +39,28 @@ def set_hook_fastapi_apirouter_add_api_route(
 ):
 
     @wraps(method)
-    def hook(*args, **kwargs):
-        callargs = getcallargs(method, *args, **kwargs)
+    def set_hook_fastapi_apirouter_add_api_route(
+        records: HTTPRecords,
+        method: Callable,
+        already_mapped: dict[Callable, Callable],
+    ):
 
-        param = "endpoint"
+        @wraps(method)
+        def hook(*args, **kwargs):
+            callargs = getcallargs(method, *args, **kwargs)
+        
+            if "endpoint" in callargs:
+                endpoint = callargs["endpoint"]
+            
+                if endpoint not in already_mapped:
+                    already_mapped[endpoint] = set_hook_fastapi_endpoint(records, endpoint)
+            
+                callargs["endpoint"] = already_mapped[endpoint]
+                kwargs["endpoint"] = already_mapped[endpoint]
+        
+            return method(*args, **kwargs)
 
-        if param in callargs:
-            original_view_func = callargs[param]
-            if original_view_func not in already_mapped:
-                callargs[param] = decorate(
-                    records, callargs[param], set_hook_fastapi_endpoint
-                )
-                already_mapped[original_view_func] = callargs[param]
-            else:
-                callargs[param] = already_mapped[original_view_func]
-
-            args = tuple(
-                callargs[param] if x == original_view_func else x for x in args
-            )
-            if param in kwargs:
-                kwargs[param] = callargs[param]
-
-        return method(*args, **kwargs)
+        return hook
 
     return hook
 
