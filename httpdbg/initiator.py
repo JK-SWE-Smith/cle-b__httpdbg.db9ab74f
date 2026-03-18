@@ -220,12 +220,6 @@ def construct_call_str(original_method, *args, **kwargs):
             return "-?-"  # in case __retr__ or __str__ is broken
 
     callargs = getcallargs(original_method, *args, **kwargs)
-
-    str_module = (
-        f"{original_method.__module__}."
-        if hasattr(original_method, "__module__")
-        else ""
-    )
     str_name = (
         f"{original_method.__name__}" if hasattr(original_method, "__name__") else "***"
     )
