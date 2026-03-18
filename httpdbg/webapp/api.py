@@ -9,61 +9,26 @@ from httpdbg.records import HTTPRecord
 
 
 class RequestPayload(JSONEncoder):
+
     def default(self, req: HTTPRecord) -> dict[str, Any]:
-        payload: dict[str, Any] = {
+        return {
             "id": req.id,
             "url": req.url,
             "netloc": req.netloc,
             "urlext": req.urlext,
-            "method": req.method,
             "status_code": req.status_code,
             "http100": req.http100,
+            "protocol": req.protocol,
             "reason": req.reason,
-            "request": None,
-            "response": None,
-            "exception": None,
+            "verb": req.method,
             "tag": req.tag,
             "initiator_id": req.initiator_id,
             "group_id": req.group_id,
             "in_progress": req.in_progress,
             "is_server": not req.is_client,
+            "tbegin": req.tbegin.isoformat(),
+            "last_update": req.last_update.isoformat(),
         }
-
-        payload["request"] = {
-            "headers": [header.to_json() for header in req.request.headers],
-            "cookies": [cookie.to_json() for cookie in req.request.cookies],
-        }
-
-        if req.request.content:
-            payload["request"]["body"] = {
-                "path": f"/request/{req.id}/up",
-                "filename": "upload",
-            }
-            payload["request"]["body"].update(req.request.preview)
-
-        payload["response"] = {
-            "headers": [header.to_json() for header in req.response.headers],
-            "cookies": [cookie.to_json() for cookie in req.response.cookies],
-        }
-
-        if req.response.content:
-            payload["response"]["body"] = {
-                "path": f"/request/{req.id}/down",
-                "filename": "download",
-            }
-            payload["response"]["body"].update(req.response.preview)
-
-        if req.exception is not None:
-            payload["exception"] = {
-                "type": str(type(req.exception)),
-                "message": "".join(
-                    traceback.format_exception(
-                        type(req.exception), req.exception, req.exception.__traceback__
-                    )
-                ),
-            }
-
-        return payload
 
 
 class RequestListPayload(JSONEncoder):
