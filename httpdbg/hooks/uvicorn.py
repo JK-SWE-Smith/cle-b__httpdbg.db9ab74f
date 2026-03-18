@@ -56,8 +56,6 @@ def set_hook_uvicorn_data_received(records: HTTPRecords, method: Callable):
         socketdata = records._tracerhttp1.get_socket_data(self)
         if socketdata:
             if socketdata.record:
-                socketdata.record.receive_data(data)
-            else:
                 socketdata.rawdata += data
                 http_detected = socketdata.http_detected()
                 if http_detected:
@@ -88,6 +86,8 @@ def set_hook_uvicorn_data_received(records: HTTPRecords, method: Callable):
                             records.requests[socketdata.record.id] = socketdata.record
                 elif http_detected is False:  # if None, there is nothing to do
                     records._tracerhttp1.mark_as_not_a_http_request(self)
+            else:
+                socketdata.record.receive_data(data)
 
         return method(self, data)
 
@@ -95,41 +95,51 @@ def set_hook_uvicorn_data_received(records: HTTPRecords, method: Callable):
 
 
 @contextmanager
+@contextmanager
 def hook_uvicorn(records: HTTPRecords) -> Generator[None, None, None]:
-    hooks = False
+    import uvicorn
+
+    # Track classes and methods to undecorate later
+    to_undecorate = []
+
+    # Hook h11 protocol (default in newer uvicorn versions)
     try:
-        import uvicorn.protocols.http.httptools_impl
-
-        uvicorn.protocols.http.httptools_impl.HttpToolsProtocol.connection_made = (
-            decorate(
-                records,
-                uvicorn.protocols.http.httptools_impl.HttpToolsProtocol.connection_made,
-                set_hook_uvicorn_connection_made,
-            )
+        h11_protocol_class = uvicorn.protocols.http.h11.H11Protocol
+        hook_connection_made = set_hook_uvicorn_connection_made(
+            records, h11_protocol_class.connection_made
+        )
+        hook_data_received = set_hook_uvicorn_data_received(
+            records, h11_protocol_class.data_received
         )
 
-        uvicorn.protocols.http.httptools_impl.HttpToolsProtocol.data_received = (
-            decorate(
-                records,
-                uvicorn.protocols.http.httptools_impl.HttpToolsProtocol.data_received,
-                set_hook_uvicorn_data_received,
-            )
-        )
+        decorate(h11_protocol_class, "connection_made", hook_connection_made)
+        decorate(h11_protocol_class, "data_received", hook_data_received)
 
-        hooks = True
-    except ImportError:
+        to_undecorate.append((h11_protocol_class, "connection_made"))
+        to_undecorate.append((h11_protocol_class, "data_received"))
+    except AttributeError:
         pass
 
-    yield
+    # Hook httptools protocol (alternative in uvicorn)
+    try:
+        httptools_protocol_class = uvicorn.protocols.http.httptools.HttpProtocol
+        hook_connection_made = set_hook_uvicorn_connection_made(
+            records, httptools_protocol_class.connection_made
+        )
+        hook_data_received = set_hook_uvicorn_data_received(
+            records, httptools_protocol_class.data_received
+        )
 
-    if hooks:
-        uvicorn.protocols.http.httptools_impl.HttpToolsProtocol.connection_made = (
-            undecorate(
-                uvicorn.protocols.http.httptools_impl.HttpToolsProtocol.connection_made
-            )
-        )
-        uvicorn.protocols.http.httptools_impl.HttpToolsProtocol.data_received = (
-            undecorate(
-                uvicorn.protocols.http.httptools_impl.HttpToolsProtocol.data_received
-            )
-        )
+        decorate(httptools_protocol_class, "connection_made", hook_connection_made)
+        decorate(httptools_protocol_class, "data_received", hook_data_received)
+
+        to_undecorate.append((httptools_protocol_class, "connection_made"))
+        to_undecorate.append((httptools_protocol_class, "data_received"))
+    except AttributeError:
+        pass
+
+    try:
+        yield
+    finally:
+        for cls, method in to_undecorate:
+            undecorate(cls, method)
