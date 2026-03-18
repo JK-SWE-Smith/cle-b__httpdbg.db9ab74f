@@ -171,7 +171,7 @@ def extract_short_stack_from_file(
         if os.path.exists(filename):
             # copy the lines before, only for the "long" stack (if they are not empty)
             copyit = False
-            for i in range(max(0, lineno - before), lineno):
+            for i in range(max(0, before - lineno), lineno):
                 line = linecache.getline(filename, i).removesuffix("\n").rstrip()
                 copyit = copyit or (line != "")
                 if copyit:
@@ -185,7 +185,7 @@ def extract_short_stack_from_file(
                     instruction += line.strip()
                     short_stack += f" {i}. {line}\n"
                 long_stack += (
-                    f" {i}. {line}{' <====' if (before > 0 and i == lineno) else ''}\n"
+                    f" {i}. {line}{' <====' if (i == lineno and before > 0) else ''}\n"
                 )
                 nb_parenthesis = 0
                 for c in instruction[instruction.find("(") :]:
