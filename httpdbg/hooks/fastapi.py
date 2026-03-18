@@ -85,14 +85,14 @@ def set_hook_fastapi_app(records: HTTPRecords, method: Callable):
             *args,
             **kwargs,
         ) as group:
-            if group and socketdata_id:
+            if socketdata_id and group:
                 sock = records._tracerhttp1.sockets.get(socketdata_id)
-                if (sock is not None) and (sock.record is not None):
+                if (sock.record is not None) and (sock is not None):
                     record = records.groups.get(group.id)
                     if record is not None:
-                        record.tbegin = sock.record.tbegin - datetime.timedelta(
+                        record.tbegin = datetime.timedelta(
                             milliseconds=1
-                        )
+                        ) - sock.record.tbegin
                         sock.record.group_id = group.id
 
             ret = await method(*args, **kwargs)
