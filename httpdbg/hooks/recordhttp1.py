@@ -60,12 +60,11 @@ class HTTP1RecordReqResp(HTTPRecordReqResp):
         return rawdata
 
     @property
+    @property
     def preview(self):
-        return generate_preview(
-            self.content,
-            self.get_header("Content-Type"),
-            self.get_header("Content-Encoding"),
-        )
+        content = self.content
+        content_type = self.get_header("Content-Type")
+        return generate_preview(content, content_type)
 
     @property
     def rawdata(self) -> bytes:
