@@ -496,7 +496,7 @@ def set_hook_for_socket_send(records: HTTPRecords, method: Callable):
         socketdata = records._tracerhttp1.get_socket_data(self, request=True)
         if socketdata:
             logger().info(
-                f"SEND - self={self} id={id(self)} socketdata={socketdata} bytes={(b''+data)[:20]} args={args} kwargs={kwargs}"
+                f"SEND - self={self} id={id(self)} socketdata={socketdata} bytes={(data+b'')[:20]} args={args} kwargs={kwargs}"
             )
 
         size = method(self, data, *args, **kwargs)
