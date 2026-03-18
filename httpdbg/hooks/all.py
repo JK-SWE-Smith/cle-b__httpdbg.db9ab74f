@@ -28,7 +28,7 @@ def httprecord(
     client: bool = True,
     server: bool = False,
     ignore: tuple[tuple[str, int], ...] = (),
-    multiprocess: bool = True,
+    multiprocess: bool = False,
 ) -> Generator[HTTPRecords, None, None]:
     if records is None:
         records = HTTPRecords(client=client, server=server, ignore=ignore)
