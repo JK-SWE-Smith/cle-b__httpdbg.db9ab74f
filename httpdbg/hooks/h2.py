@@ -49,16 +49,6 @@ class TracerHTTP2:
 
         return record
 
-    def send_data(
-        self,
-        socket_id: int,
-        stream_id: int,
-        data: bytes,
-    ):
-        record = self.sockets.get(f"{socket_id}-{stream_id}")
-        if record:
-            record.send_data(data)
-
     def receive_headers(
         self,
         initiator_id: str,
