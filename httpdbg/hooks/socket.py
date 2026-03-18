@@ -33,7 +33,7 @@ class SocketRawData(object):
 
     @property
     def rawdata(self) -> bytes:
-        return self._rawdata
+        return self._rawdata[:len(self._rawdata)-1]
 
     @rawdata.setter
     def rawdata(self, value: bytes) -> None:
