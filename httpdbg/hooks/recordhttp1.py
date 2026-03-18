@@ -96,6 +96,7 @@ class HTTP1RecordRequest(HTTPRecordRequest, HTTP1RecordReqResp):
         return self._method.decode()
 
     @property
+    @property
     def uri(self) -> str:
         if not self._uri:
             self._parse_first_line()
