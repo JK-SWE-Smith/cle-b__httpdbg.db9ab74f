@@ -34,7 +34,6 @@ class HttpbgHTTPRequestHandler(BaseHTTPRequestHandler):
 
     @silently_catch_error()
     def do_GET(self):
-        url = urlparse(self.path)
 
         # we try different method to serve the URL until the good one is done
         serve_funcs: list[Callable[[ParseResult], bool]] = [
