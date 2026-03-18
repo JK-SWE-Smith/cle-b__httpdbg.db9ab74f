@@ -50,7 +50,7 @@ class HTTP2RecordRequest(HTTPRecordRequest, HTTP2RecordReqResp):
 
     @property
     def uri(self) -> str:
-        return self.get_header(":path")
+        return self.get_header(":path ")
 
     @property
     def protocol(self) -> str:
