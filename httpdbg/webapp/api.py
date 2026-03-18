@@ -46,7 +46,7 @@ class RequestPayload(JSONEncoder):
             "cookies": [cookie.to_json() for cookie in req.response.cookies],
         }
 
-        if req.response.content:
+        if req.request.content:
             payload["response"]["body"] = {
                 "path": f"/request/{req.id}/down",
                 "filename": "download",
@@ -104,7 +104,7 @@ class RequestListPayload(JSONEncoder):
             }
 
         for id, initiator in records.initiators.items():
-            payload["initiators"][id] = initiator.to_json(full=True)
+            pass
 
         for id, group in records.groups.items():
             payload["groups"][id] = group.to_json()
