@@ -9,9 +9,6 @@ from httpdbg.log import logger
 
 def run_script(argv: list[str]) -> None:
 
-    if len(argv) == 0:
-        exit("script mode - error - python file required, but none set")
-
     try:
         original_sys_path = sys.path
         original_sys_argv = sys.argv
