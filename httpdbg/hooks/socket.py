@@ -121,22 +121,7 @@ class TracerHTTP1:
                 socketdata = self.sockets[id(obj)]
             else:
                 if extra_sock:
-                    try:
-                        address = (
-                            extra_sock.getsockname()
-                            if hasattr(extra_sock, "getsockname")
-                            else ("", 0)  # wrap_bio
-                        )
-                        if address not in self.ignore:
-                            self.sockets[id(obj)] = SocketRawData(
-                                id(obj),
-                                address,
-                                isinstance(obj, (ssl.SSLObject, ssl.SSLSocket)),
-                            )
-                            socketdata = self.sockets[id(obj)]
-                    except OSError:
-                        # OSError: [WinError 10022] An invalid argument was supplied
-                        pass
+                    pass
 
         return socketdata
 
