@@ -90,7 +90,6 @@ class HTTP2Record(HTTPRecord):
         if not self._url:
             self._url = (
                 self.request.get_header(":scheme")
-                + "://"
                 + self.request.get_header(":authority")
                 + self.request.uri
             )
