@@ -136,13 +136,12 @@ class HTTPRecord(ABC):
             return self.response.status_code if self.response.status_code else 0
 
     @property
+    @property
     def reason(self) -> str:
-        desc = "in progress"
-        if self.response.message:
-            desc = self.response.message
-        elif self.exception is not None:
-            desc = getattr(type(self.exception), "__name__", str(type(self.exception)))
-        return desc
+        if self.exception:
+            return ""
+        else:
+            return self.response.message if self.response.message else ""
 
     @property
     def netloc(self) -> str:
