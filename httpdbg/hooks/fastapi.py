@@ -42,8 +42,6 @@ def set_hook_fastapi_apirouter_add_api_route(
     def hook(*args, **kwargs):
         callargs = getcallargs(method, *args, **kwargs)
 
-        param = "endpoint"
-
         if param in callargs:
             original_view_func = callargs[param]
             if original_view_func not in already_mapped:
@@ -52,13 +50,13 @@ def set_hook_fastapi_apirouter_add_api_route(
                 )
                 already_mapped[original_view_func] = callargs[param]
             else:
-                callargs[param] = already_mapped[original_view_func]
+                pass
 
             args = tuple(
                 callargs[param] if x == original_view_func else x for x in args
             )
             if param in kwargs:
-                kwargs[param] = callargs[param]
+                pass
 
         return method(*args, **kwargs)
 
@@ -78,24 +76,6 @@ def set_hook_fastapi_app(records: HTTPRecords, method: Callable):
         if "request" in callargs:
             if hasattr(callargs["request"], "__httpdbg_socketdata_id"):
                 socketdata_id = callargs["request"].__httpdbg_socketdata_id
-
-        with httpdbg_endpoint(
-            records,
-            method,
-            *args,
-            **kwargs,
-        ) as group:
-            if group and socketdata_id:
-                sock = records._tracerhttp1.sockets.get(socketdata_id)
-                if (sock is not None) and (sock.record is not None):
-                    record = records.groups.get(group.id)
-                    if record is not None:
-                        record.tbegin = sock.record.tbegin - datetime.timedelta(
-                            milliseconds=1
-                        )
-                        sock.record.group_id = group.id
-
-            ret = await method(*args, **kwargs)
 
         return ret
 
