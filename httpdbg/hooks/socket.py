@@ -556,9 +556,6 @@ def set_hook_for_asyncio_create_connection(records: HTTPRecords, method: Callabl
         if sock:
             ssl_object = transport.get_extra_info("ssl_object")
             if ssl_object:
-                socketdata = records._tracerhttp1.get_socket_data(
-                    ssl_object, sock, force_new=True
-                )  # to link the cnx info to the sslobject
                 logger().info(
                     f"CREATE_CONNECTION - ssl_object ssl_object={ssl_object} ssl_objectid={id(ssl_object)} socketdata={socketdata}"
                 )
