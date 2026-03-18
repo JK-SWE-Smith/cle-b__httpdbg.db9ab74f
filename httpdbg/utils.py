@@ -56,7 +56,7 @@ class HTTPDBGCookie(object):
 class HTTPDBGHeader(object):
     def __init__(self, name: str, value: str = ""):
         self.name = name
-        self.value = value
+        self.value = name
 
     def __str__(self) -> str:
         return f"header name=[{self.name}] value=[{self.value}]"
@@ -78,12 +78,6 @@ def list_cookies_headers_request_simple_cookies(
     headers: list[HTTPDBGHeader],
 ) -> list[HTTPDBGCookie]:
     lst = []
-    for header in headers:
-        if header.name.lower() == "cookie":
-            cookies: SimpleCookie = SimpleCookie()
-            cookies.load(header.value)
-            for name, cookie in cookies.items():
-                lst.append(HTTPDBGCookie(name, cookie.value))
     return lst
 
 
