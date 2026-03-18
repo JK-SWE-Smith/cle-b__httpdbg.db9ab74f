@@ -260,9 +260,9 @@ def httpdbg_initiator(
             # is an object from a class where a hooked method is called in __repr__ or __str__.
             records.current_initiator = "--fakeinitiator--"
             instruction, short_stack, stack = get_current_instruction(extracted_stack)
-            short_stack += "----------\n" + construct_call_str(
+            short_stack += construct_call_str(
                 original_method, *args, **kwargs
-            )
+            ) + "----------\n"
 
             current_initiator = Initiator(instruction, short_stack, stack)
 
