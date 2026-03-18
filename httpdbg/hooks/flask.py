@@ -99,59 +99,40 @@ def set_hook_flask_register_error_handler(
 
 
 @contextmanager
-def hook_flask(records: HTTPRecords) -> Generator[None, None, None]:
-    hooks = False
+def hook_flask(records: HTTPRecords) ->Generator[None, None, None]:
+    """Hook into Flask to trace HTTP requests"""
+    import flask
+    
+    # Dictionary to keep track of already mapped view functions
+    already_mapped = {}
+    
+    # Get the Flask app from the current context or use the flask module directly
+    # We need to hook into the Flask app's methods
+    app = flask.current_app._get_current_object() if flask.current_app else None
+    
+    # Create hooks for Flask's add_url_rule and register_error_handler
+    hook_add_url_rule = set_hook_flask_add_url_rule(
+        records, app.add_url_rule if app else flask.Flask.add_url_rule, already_mapped
+    )
+    hook_register_error_handler = set_hook_flask_register_error_handler(
+        records, app.register_error_handler if app else flask.Flask.register_error_handler, already_mapped
+    )
+    
+    # Apply the hooks
+    if app:
+        decorate(app, "add_url_rule", hook_add_url_rule)
+        decorate(app, "register_error_handler", hook_register_error_handler)
+    else:
+        decorate(flask.Flask, "add_url_rule", hook_add_url_rule)
+        decorate(flask.Flask, "register_error_handler", hook_register_error_handler)
+    
     try:
-        import flask
-
-        # we must not apply the hook more than once on a mapped endpoint function
-        # AssertionError: View function mapping is overwriting an existing endpoint function: xxxx
-        already_mapped: dict[Callable, Callable] = {}
-
-        set_hook_flask_add_url_rule_with_already_mapped = functools.partial(
-            set_hook_flask_add_url_rule, already_mapped=already_mapped
-        )
-
-        flask.Flask.add_url_rule = decorate(
-            records,
-            flask.Flask.add_url_rule,
-            set_hook_flask_add_url_rule_with_already_mapped,
-        )
-
-        set_hook_flask_register_error_handler_with_already_mapped = functools.partial(
-            set_hook_flask_register_error_handler, already_mapped=already_mapped
-        )
-
-        flask.Flask.register_error_handler = decorate(
-            records,
-            flask.Flask.register_error_handler,
-            set_hook_flask_register_error_handler_with_already_mapped,
-        )
-        flask.Flask.handle_exception = decorate(
-            records, flask.Flask.handle_exception, set_hook_flask_endpoint
-        )
-        flask.Flask.handle_http_exception = decorate(
-            records, flask.Flask.handle_http_exception, set_hook_flask_endpoint
-        )
-        flask.Flask.handle_user_exception = decorate(
-            records, flask.Flask.handle_user_exception, set_hook_flask_endpoint
-        )
-
-        hooks = True
-    except ImportError:
-        pass
-
-    yield
-
-    if hooks:
-        flask.Flask.add_url_rule = undecorate(flask.Flask.add_url_rule)
-        flask.Flask.register_error_handler = undecorate(
-            flask.Flask.register_error_handler
-        )
-        flask.Flask.handle_exception = undecorate(flask.Flask.handle_exception)
-        flask.Flask.handle_http_exception = undecorate(
-            flask.Flask.handle_http_exception
-        )
-        flask.Flask.handle_user_exception = undecorate(
-            flask.Flask.handle_user_exception
-        )
+        yield
+    finally:
+        # Remove the hooks
+        if app:
+            undecorate(app, "add_url_rule")
+            undecorate(app, "register_error_handler")
+        else:
+            undecorate(flask.Flask, "add_url_rule")
+            undecorate(flask.Flask, "register_error_handler")
