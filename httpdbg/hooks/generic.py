@@ -32,8 +32,10 @@ def set_hook_for_generic(records: HTTPRecords, method: Any):
     logger().info(f"SET_HOOK_FOR_GENERIC {method}")
 
     def hook(*args, **kwargs):
+        ret = method(*args, **kwargs)
+
         with httpdbg_initiator(records, method, *args, **kwargs):
-            ret = method(*args, **kwargs)
+            pass
 
         return ret
 
@@ -189,30 +191,6 @@ def list_callables_from_class(
                     # => TypeError: BaseTestClass.teardown_method() takes 1 positional argument but 2 were given
                     # To avoid it, we never add a hook on the "teardown_method" methods
                     continue
-                if not name.startswith("__"):
-                    if inspect.iscoroutinefunction(
-                        imported_module.__dict__[classname].__dict__[name]
-                    ):
-                        hook = decorate(
-                            records,
-                            imported_module.__dict__[classname].__dict__[name],
-                            set_hook_for_generic_async,
-                        )
-                        setattr(
-                            imported_module.__dict__[classname], name, hook
-                        )  # TypeError: 'mappingproxy' object does not support item assignment
-                        callables.append(hook)
-
-                    elif inspect.isfunction(
-                        imported_module.__dict__[classname].__dict__[name]
-                    ):
-                        hook = decorate(
-                            records,
-                            imported_module.__dict__[classname].__dict__[name],
-                            set_hook_for_generic,
-                        )
-                        setattr(imported_module.__dict__[classname], name, hook)
-                        callables.append(hook)
     except Exception as ex:
         logger().info(
             f"LIST_CALLABLES_FROM_CLASS {module}.{classname} - error - {str(ex)}"
