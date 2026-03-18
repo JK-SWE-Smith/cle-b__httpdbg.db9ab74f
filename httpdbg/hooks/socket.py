@@ -71,73 +71,41 @@ class TracerHTTP1:
         )  # if None, this is not a HTTP/1 request
         self.ignore: tuple[tuple[str, int], ...] = ignore
 
-    def get_socket_data(
-        self, obj, extra_sock=None, force_new=False, request=None, is_uvicorn=False
-    ) -> Union[SocketRawData, None]:
+    def get_socket_data(self, obj, extra_sock=None, force_new=False, request=None, is_uvicorn=False) -> Union[SocketRawData, None]:
         """Record a new SocketRawData (or get an existing one) and return it."""
-        socketdata = None
-
-        if force_new:
-            self.del_socket_data(obj)
-
-        if id(obj) in self.sockets:
-            socketdata = self.sockets[id(obj)]
-            if (
-                request
-                and socketdata
-                and socketdata.record
-                and socketdata.record.is_client
-                and socketdata.record.response.rawdata
-            ) or (
-                (not request)
-                and socketdata
-                and socketdata.record
-                and (not socketdata.record.is_client)
-                and socketdata.record.request.rawdata
-            ):
-                # the socket is reused for a new request
-                self.sockets[id(obj)] = SocketRawData(
-                    id(obj), socketdata.address, socketdata.ssl
-                )
-                socketdata = self.sockets[id(obj)]
-        else:
-            if isinstance(obj, socket.socket):
-                try:
-                    address = obj.getsockname()
-                    if address not in self.ignore:
-                        self.sockets[id(obj)] = SocketRawData(
-                            id(obj), address, isinstance(obj, ssl.SSLSocket)
-                        )
-                        socketdata = self.sockets[id(obj)]
-                except OSError:
-                    # OSError: [WinError 10022] An invalid argument was supplied
-                    pass
-            elif isinstance(obj, asyncio.proactor_events._ProactorSocketTransport):
-                # only for async HTTP requests (not HTTPS) on Windows
-                self.sockets[id(obj)] = SocketRawData(id(obj), ("", 0), False)
-                socketdata = self.sockets[id(obj)]
-            elif is_uvicorn:
-                self.sockets[id(obj)] = SocketRawData(id(obj), ("", 0), False)
-                socketdata = self.sockets[id(obj)]
-            else:
-                if extra_sock:
-                    try:
-                        address = (
-                            extra_sock.getsockname()
-                            if hasattr(extra_sock, "getsockname")
-                            else ("", 0)  # wrap_bio
-                        )
-                        if address not in self.ignore:
-                            self.sockets[id(obj)] = SocketRawData(
-                                id(obj),
-                                address,
-                                isinstance(obj, (ssl.SSLObject, ssl.SSLSocket)),
-                            )
-                            socketdata = self.sockets[id(obj)]
-                    except OSError:
-                        # OSError: [WinError 10022] An invalid argument was supplied
-                        pass
-
+        obj_id = id(obj)
+    
+        # If not forcing a new socket and we already have data for this socket, return it
+        if not force_new and obj_id in self.sockets:
+            return self.sockets[obj_id]
+    
+        # Get the socket address
+        address = None
+        try:
+            if hasattr(obj, 'getpeername'):
+                address = obj.getpeername()
+            elif extra_sock is not None and hasattr(extra_sock, 'getpeername'):
+                address = extra_sock.getpeername()
+        except Exception:
+            pass
+    
+        # If we couldn't get an address, we can't proceed
+        if address is None:
+            return None
+    
+        # Check if this address should be ignored
+        if address in self.ignore:
+            logger().info(f"Ignoring socket {address}")
+            return None
+    
+        # Create new SocketRawData
+        socketdata = SocketRawData(obj_id, address, False)
+    
+        # Store it
+        self.sockets[obj_id] = socketdata
+    
+        logger().info(f"SocketRawData created id={obj_id} address={address}")
+    
         return socketdata
 
     def move_socket_data(self, dest, ori):
