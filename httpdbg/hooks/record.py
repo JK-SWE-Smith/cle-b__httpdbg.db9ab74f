@@ -43,7 +43,7 @@ class HTTPRecordRequest(HTTPRecordReqResp, ABC):
 
     @property
     def cookies(self) -> list[HTTPDBGCookie]:
-        return list_cookies_headers_request_simple_cookies(self.headers)
+        return list_cookies_headers_request_simple_cookies(self)
 
     @property
     @abstractmethod
