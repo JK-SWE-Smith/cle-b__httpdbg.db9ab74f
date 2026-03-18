@@ -44,83 +44,8 @@ def set_hook_for_generic(records: HTTPRecords, method: Any):
 def hook_generic(
     records: HTTPRecords, initiators: Union[list[str], None] = None
 ) -> Generator[None, None, None]:
-    if initiators:
-        # we add a hook for a generic initiator only if the module is imported
-
-        hooks: list[Callable] = []
-        already_hooked: list[str] = []
-
-        original_builtin_import = builtins.__import__
-
-        def __hook__import__(
-            name,
-            globals=None,
-            locals=None,
-            fromlist=(),
-            level=0,
-            records=None,
-            initiators=None,
-            hooks=None,
-            already_hooked=None,
-        ):
-            if initiators is None:
-                raise Exception("initiators must not be None")
-            if hooks is None:
-                raise Exception("hooks must not be None")
-            if already_hooked is None:
-                raise Exception("already_hooked must not be None")
-
-            if (
-                name not in already_hooked
-            ):  # avoids parsing the same module multiple times
-                if (records is not None) and initiators:
-                    if (name in initiators) or (
-                        any(
-                            [
-                                name.startswith(f"{initiator}.")
-                                for initiator in initiators
-                            ]
-                        )
-                    ):
-                        logger().debug(f"HOOK IMPORT {name} - fromlist={fromlist}")
-                        already_hooked.append(name)
-                        hooks += list_callables_from_module(records, name)
-
-            # we temporarily restore the original built-in import function to avoid infinite recursion during import
-            __custom_import = builtins.__import__
-            builtins.__import__ = original_builtin_import
-            r = original_builtin_import(
-                name=name,
-                globals=globals,
-                locals=locals,
-                fromlist=fromlist,
-                level=level,
-            )
-            builtins.__import__ = __custom_import
-            return r
-
-        __hook__import_with_records_initiators_hooks_alreadyhooked__ = (
-            functools.partial(
-                __hook__import__,
-                records=records,
-                initiators=initiators,
-                hooks=hooks,
-                already_hooked=already_hooked,
-            )
-        )
-
-        builtins.__import__ = (
-            __hook__import_with_records_initiators_hooks_alreadyhooked__
-        )
 
     yield
-
-    if initiators:
-        builtins.__import__ == original_builtin_import
-
-        if hooks:
-            for fnc in hooks:
-                fnc = undecorate(fnc)
 
 
 def list_callables_from_module(records: HTTPRecords, module: str) -> list[Any]:
