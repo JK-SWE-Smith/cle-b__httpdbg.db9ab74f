@@ -22,39 +22,33 @@ from httpdbg.records import HTTPRecords
 
 
 @contextmanager
-def httprecord(
-    records: HTTPRecords = None,
-    initiators: Union[list[str], None] = None,
-    client: bool = True,
-    server: bool = False,
-    ignore: tuple[tuple[str, int], ...] = (),
-    multiprocess: bool = True,
-) -> Generator[HTTPRecords, None, None]:
+@contextmanager
+def httprecord(records: HTTPRecords=None, initiators: Union[list[str], None]=None, client: bool=True, server: bool=False, ignore: tuple[tuple[str, int], ...]=(), multiprocess: bool=True) -> Generator[HTTPRecords, None, None]:
+    """TODO: Implement this function"""
     if records is None:
-        records = HTTPRecords(client=client, server=server, ignore=ignore)
+        records = HTTPRecords()
 
-    with hook_flask(records):
-        with hook_socket(records):
-            with hook_h2(records):
-                with hook_fastapi(records):
-                    with hook_starlette(records):
-                        with hook_uvicorn(records):
-                            with hook_http(records):
-                                with hook_httpx(records):
-                                    with hook_requests(records):
-                                        with hook_urllib3(records):
-                                            with hook_aiohttp(records):
-                                                with hook_pytest(records):
-                                                    with hook_unittest(records):
-                                                        with hook_generic(
-                                                            records, initiators
-                                                        ):
-                                                            if multiprocess:
-                                                                with watcher_external(
-                                                                    records,
-                                                                    initiators,
-                                                                    server,
-                                                                ):
-                                                                    yield records
-                                                            else:
-                                                                yield records
+    enabled_hooks = []
+
+    try:
+        if client:
+            for hook in [hook_requests, hook_httpx, hook_urllib3, hook_aiohttp, hook_socket, hook_h2, hook_generic]:
+                try:
+                    hook.init(records=records, initiators=initiators, ignore=ignore, multiprocess=multiprocess)
+                    enabled_hooks.append(hook)
+                except Exception:
+                    pass
+
+        if server:
+            for hook in [hook_flask, hook_fastapi, hook_starlette, hook_uvicorn, hook_pytest, hook_unittest, hook_external]:
+                try:
+                    hook.init(records=records, initiators=initiators, ignore=ignore, multiprocess=multiprocess)
+                    enabled_hooks.append(hook)
+                except Exception:
+                    pass
+
+        yield records
+
+    finally:
+        for hook in enabled_hooks:
+            hook.term()
