@@ -624,22 +624,56 @@ def set_hook_for_sslobject_write(records: HTTPRecords, method: Callable):
 # what: Read up to len bytes of data from the SSL socket and return the result as a bytes instance.
 # action: Append the data to an existing SocketRawData.
 def set_hook_for_sslobject_read(records: HTTPRecords, method: Callable):
-    def hook(self, *args, **kwargs):
-        logger().info(f"READ - {type(self)}={id(self)}")
-        socketdata = records._tracerhttp1.get_socket_data(self)
-        if socketdata:
-            logger().info(f"READ * - socketdata={socketdata}")
+    def set_hook_for_sslobject_read(records: HTTPRecords, method: Callable):
+        def hook(self, *args, **kwargs):
+            socketdata = records._tracerhttp1.get_socket_data(self)
+            if socketdata:
+                logger().info(
+                    f"SSLOBJECT_READ - self={self} id={id(self)} socketdata={socketdata} args={args} kwargs={kwargs}"
+                )
 
-        r = method(self, *args, **kwargs)
+            buffer = method(self, *args, **kwargs)
 
-        if socketdata and socketdata.record:
-            allargs = getcallargs(method, self, *args, **kwargs)
-            if allargs.get("buffer"):
-                socketdata.record.receive_data(bytes(allargs.get("buffer"))[:r])
-            else:
-                socketdata.record.receive_data(bytes(r)[: allargs.get("len")])
+            if socketdata:
+                if socketdata.record:
+                    socketdata.record.receive_data(buffer)
+                else:
+                    socketdata.rawdata += buffer
+                    http_detected = socketdata.http_detected()
+                    if http_detected:
+                        logger().info("SSLOBJECT_READ - http detected")
+                        with httpdbg_initiator(
+                            records,
+                            method,
+                            self,
+                            *args,
+                            **kwargs,
+                        ) as initiator_and_group:
+                            initiator, group, is_new = initiator_and_group
+                            if is_new:
+                                tbegin = socketdata.tbegin - datetime.timedelta(
+                                    milliseconds=1
+                                )
+                                initiator.tbegin = tbegin
+                                group.tbegin = tbegin
+                            socketdata.record = HTTP1Record(
+                                initiator.id,
+                                group.id,
+                                records.current_tag,
+                                tbegin=socketdata.tbegin,
+                                is_client=False,
+                            )
+                            socketdata.record.address = socketdata.address
+                            socketdata.record.ssl = socketdata.ssl
+                            socketdata.record.receive_data(socketdata.rawdata)
+                            if records.server:
+                                records.requests[socketdata.record.id] = socketdata.record
+                    elif http_detected is False:  # if None, there is nothing to do
+                        records._tracerhttp1.mark_as_not_a_http_request(self)
 
-        return r
+            return buffer
+
+        return hook
 
     return hook
 
