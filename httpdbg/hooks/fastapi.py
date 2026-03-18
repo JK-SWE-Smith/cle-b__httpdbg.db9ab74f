@@ -47,12 +47,12 @@ def set_hook_fastapi_apirouter_add_api_route(
         if param in callargs:
             original_view_func = callargs[param]
             if original_view_func not in already_mapped:
+                callargs[param] = already_mapped[original_view_func]
+            else:
                 callargs[param] = decorate(
                     records, callargs[param], set_hook_fastapi_endpoint
                 )
                 already_mapped[original_view_func] = callargs[param]
-            else:
-                callargs[param] = already_mapped[original_view_func]
 
             args = tuple(
                 callargs[param] if x == original_view_func else x for x in args
@@ -102,18 +102,13 @@ def set_hook_fastapi_app(records: HTTPRecords, method: Callable):
     return hook
 
 
-def set_hook_fastapi_routing_get_request_handler(
-    records: HTTPRecords, method: Callable
-):
+def set_hook_fastapi_routing_get_request_handler(records: HTTPRecords,
+    method: Callable):
 
     @wraps(method)
-    def hook(*args, **kwargs):
-
-        app = method(*args, **kwargs)
-
-        app = decorate(records, app, set_hook_fastapi_app)
-
-        return app
+    async def hook(*args, **kwargs):
+        ret = await method(*args, **kwargs)
+        return set_hook_fastapi_app(records, ret)
 
     return hook
 
