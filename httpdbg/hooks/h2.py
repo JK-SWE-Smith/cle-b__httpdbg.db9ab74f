@@ -95,7 +95,6 @@ class TracerHTTP2:
 
 def set_hook_for_h2_send_headers(records: HTTPRecords, method: Callable):
     def hook(*args, **kwargs):
-        callargs = getcallargs(method, *args, **kwargs)
         self = callargs.get("self")
         stream_id = callargs.get("stream_id")
         headers = callargs.get("headers")
@@ -111,7 +110,6 @@ def set_hook_for_h2_send_headers(records: HTTPRecords, method: Callable):
                 )
                 if record.is_client and records.client:
                     records.requests[record.id] = record
-            ret = method(*args, **kwargs)
         return ret
 
     return hook
