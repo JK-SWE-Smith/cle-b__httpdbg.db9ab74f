@@ -52,13 +52,10 @@ def set_hook_uvicorn_connection_made(records: HTTPRecords, method: Callable):
 def set_hook_uvicorn_data_received(records: HTTPRecords, method: Callable):
 
     def hook(self, data):
-
-        socketdata = records._tracerhttp1.get_socket_data(self)
         if socketdata:
             if socketdata.record:
                 socketdata.record.receive_data(data)
             else:
-                socketdata.rawdata += data
                 http_detected = socketdata.http_detected()
                 if http_detected:
                     logger().info("UVICORN - http detected")
@@ -68,11 +65,7 @@ def set_hook_uvicorn_data_received(records: HTTPRecords, method: Callable):
                         self,
                         data,
                     ) as initiator_and_group:
-                        initiator, group, is_new = initiator_and_group
                         if is_new:
-                            tbegin = socketdata.tbegin - datetime.timedelta(
-                                milliseconds=1
-                            )
                             initiator.tbegin = tbegin
                             group.tbegin = tbegin
                         socketdata.record = HTTP1Record(
@@ -84,8 +77,6 @@ def set_hook_uvicorn_data_received(records: HTTPRecords, method: Callable):
                         socketdata.record.address = socketdata.address
                         socketdata.record.ssl = socketdata.ssl
                         socketdata.record.receive_data(socketdata.rawdata)
-                        if records.server:
-                            records.requests[socketdata.record.id] = socketdata.record
                 elif http_detected is False:  # if None, there is nothing to do
                     records._tracerhttp1.mark_as_not_a_http_request(self)
 
