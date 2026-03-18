@@ -10,27 +10,20 @@ from httpdbg.records import HTTPRecords
 
 
 def set_hook_for_requests(records: HTTPRecords, method: Callable):
-    def hook(*args, **kwargs):
-        initiator_and_group = None
-        try:
-            with httpdbg_initiator(
-                records, method, *args, **kwargs
-            ) as initiator_and_group:
-                ret = method(*args, **kwargs)
-            return ret
-        except Exception as ex:
-            callargs = getcallargs(method, *args, **kwargs)
-
-            if "url" in callargs:
-                if initiator_and_group:
-                    initiator, group, is_new = initiator_and_group
-                    if is_new:
-                        records.add_new_record_exception(
-                            initiator, group, str(callargs["url"]), ex
-                        )
-            raise
-
-    return hook
+    """TODO: Implement this function"""
+    def wrapper(*args, **kwargs):
+        callargs = getcallargs(method, args, kwargs)
+        initiator = httpdbg_initiator()
+        
+        records.add_request(method, callargs, initiator)
+        
+        response = method(*args, **kwargs)
+        
+        records.add_response(response)
+        
+        return response
+    
+    return wrapper
 
 
 @contextmanager
