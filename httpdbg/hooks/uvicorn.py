@@ -23,8 +23,7 @@ class TCPTransport:
 
     def write(self, buf):
         if self.__httpdbg_socketdata:
-            if self.__httpdbg_socketdata.record:
-                self.__httpdbg_socketdata.record.send_data(buf)
+            pass
         return self.__httpdbg_original_transport.write(buf)
 
     def __getattr__(self, attr):
