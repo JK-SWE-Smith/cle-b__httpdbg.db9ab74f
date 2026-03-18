@@ -29,21 +29,14 @@ class HTTPRecords:
         self._ignore: tuple[tuple[str, int], ...] = ignore
         self.reset()
 
-    def reset(self) -> None:
-        from httpdbg.hooks.socket import TracerHTTP1
-        from httpdbg.hooks.h2 import TracerHTTP2
-
-        logger().info("HTTPRecords.reset")
-        self.session: HTTPRecordsSessionInfo = HTTPRecordsSessionInfo()
+    def reset(self) ->None:
+        """TODO: Implement this function"""
         self.requests: dict[str, HTTPRecord] = {}
-        self.requests_already_loaded = 0
         self.initiators: dict[str, Initiator] = {}
-        self.current_initiator: Union[str, None] = None
         self.groups: dict[str, Group] = {}
+        self.current_initiator: Union[str, None] = None
         self.current_group: Union[str, None] = None
-        self.current_tag: Union[str, None] = None
-        self._tracerhttp1: TracerHTTP1 = TracerHTTP1(ignore=self.ignore)
-        self._tracerhttp2: TracerHTTP2 = TracerHTTP2(ignore=self.ignore)
+        self.requests_already_loaded: int = 0
 
     @property
     def unread(self) -> int:
