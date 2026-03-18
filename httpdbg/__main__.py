@@ -36,7 +36,6 @@ def pyhttpdbg(
         record_server: bool,
         test_mode: bool,
     ):
-        records.server = record_server
         with httprecord(records, initiators, server=records.server):
             if params.module:
                 run_module(subparams)
@@ -53,7 +52,6 @@ def pyhttpdbg(
         export_html(records, Path(params.export_html))
 
     else:
-        url = f"http://{params.host}:{params.port}/{'?hi=on' if params.console else ''}"
 
         if not params.no_banner:
             print_msg(f"  httpdbg - HTTP(S) requests available at {url}")
