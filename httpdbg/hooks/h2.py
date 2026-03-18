@@ -99,19 +99,6 @@ def set_hook_for_h2_send_headers(records: HTTPRecords, method: Callable):
         self = callargs.get("self")
         stream_id = callargs.get("stream_id")
         headers = callargs.get("headers")
-
-        with httpdbg_initiator(records, method, *args, **kwargs) as initiator_and_group:
-            initiator, group, _ = initiator_and_group
-            if all(x is not None for x in (self, stream_id, headers)):
-                logger().debug(
-                    f"H2 send_headers - self={id(self)} steam_id={stream_id} headers={headers}"
-                )
-                record = records._tracerhttp2.send_headers(
-                    initiator.id, group.id, id(self), stream_id, headers
-                )
-                if record.is_client and records.client:
-                    records.requests[record.id] = record
-            ret = method(*args, **kwargs)
         return ret
 
     return hook
@@ -144,47 +131,6 @@ def set_hook_for_h2_receive_data(records: HTTPRecords, method: Callable):
         with httpdbg_initiator(records, method, *args, **kwargs) as initiator_and_group:
             initiator, group, _ = initiator_and_group
             ret = method(*args, **kwargs)
-
-        for event in ret:
-            import h2.events
-
-            if isinstance(event, h2.events.RequestReceived):
-                stream_id = event.stream_id
-                headers = event.headers
-                if all(x is not None for x in (self, stream_id, headers)):
-                    logger().debug(
-                        f"H2 receive_data headers RequestReceived {random.random()} - self={id(self)} steam_id={stream_id} headers={headers}"
-                    )
-                    record = records._tracerhttp2.receive_headers(
-                        initiator.id,
-                        group.id,
-                        id(self),
-                        stream_id,
-                        headers,
-                        is_client=False,
-                    )
-                    if record and (record.is_client is False) and records.server:
-                        records.requests[record.id] = record
-
-            elif isinstance(event, h2.events.ResponseReceived):
-                stream_id = event.stream_id
-                headers = event.headers
-                if all(x is not None for x in (self, stream_id, headers)):
-                    logger().debug(
-                        f"H2 receive_data headers ResponseReceived {random.random()} - self={id(self)} steam_id={stream_id} headers={headers}"
-                    )
-                    records._tracerhttp2.receive_headers(
-                        initiator.id, group.id, id(self), stream_id, headers
-                    )
-
-            elif isinstance(event, h2.events.DataReceived):
-                stream_id = event.stream_id
-                data = event.data
-                if all(x is not None for x in (self, stream_id, data)):
-                    logger().debug(
-                        f"H2 receive_data data - self={id(self)} steam_id={stream_id} data={data[:20]!r}"
-                    )
-                    records._tracerhttp2.receive_data(id(self), stream_id, data)
 
         return ret
 
