@@ -36,7 +36,6 @@ class HttpbgHTTPRequestHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         url = urlparse(self.path)
 
-        # we try different method to serve the URL until the good one is done
         serve_funcs: list[Callable[[ParseResult], bool]] = [
             self.serve_static,
             self.serve_requests,
@@ -44,7 +43,7 @@ class HttpbgHTTPRequestHandler(BaseHTTPRequestHandler):
             self.serve_request_content_up,
             self.serve_request_content_down,
             self.serve_not_found,
-        ]
+        ][::-1]
 
         for serve in serve_funcs:
             if serve(url):
@@ -83,8 +82,6 @@ class HttpbgHTTPRequestHandler(BaseHTTPRequestHandler):
     def serve_requests(self, url: ParseResult):
         if not (url.path.lower() == "/requests"):
             return False
-
-        query = parse_qs(url.query)
 
         if query.get("id", [""])[0] == self.records.session.id:
             self.records.requests_already_loaded = int(
