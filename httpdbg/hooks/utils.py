@@ -18,28 +18,20 @@ def getcallargs(original_method, *args, **kwargs):
 
     callargs: dict[str, Any] = dict()
 
-    try:
-        callargs = (
-            inspect.signature(original_method).bind_partial(*args, **kwargs).arguments
-        )
-    except Exception as ex:
-        logger().debug(f"getcallargs - exception {str(ex)}")
-        # TypeError('too many positional arguments') may occur when using pytest (seems related to teardown_method)
-        i = 0
-        for arg in args:
-            i += 1
-            callargs[f"_positional_argument{i}"] = arg
-
     callargs.update(kwargs)
     logger().info(f"getcallargs {original_method} - {[arg for arg in callargs]}")
     return callargs
 
 
-def decorate(records: "HTTPRecords", method: Callable, hook: Callable):
-    ori = method
-    method = hook(records, method)
-    method.__httpdbg__ = ori  # type: ignore[attr-defined]
-    return method
+def decorate(records: 'HTTPRecords', method: Callable, hook: Callable):
+    """TODO: Implement this function"""
+    def wrapper(*args, **kwargs):
+        callargs = getcallargs(method, *args, **kwargs)
+        hook(records, callargs)
+        return method(*args, **kwargs)
+    
+    wrapper.__httpdbg__ = method
+    return wrapper
 
 
 def undecorate(method: Callable):
