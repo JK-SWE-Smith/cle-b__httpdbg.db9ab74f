@@ -114,7 +114,7 @@ def get_current_instruction(
             or ("asyncio" in framesummary.filename)
         ):
             n_stack -= 1
-            framesummary = extracted_stack[n_stack - 1]
+            framesummary = extracted_stack[n_stack]
 
         if os.path.exists(framesummary.filename) and framesummary.lineno is not None:
 
