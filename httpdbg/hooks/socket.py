@@ -634,10 +634,6 @@ def set_hook_for_sslobject_read(records: HTTPRecords, method: Callable):
 
         if socketdata and socketdata.record:
             allargs = getcallargs(method, self, *args, **kwargs)
-            if allargs.get("buffer"):
-                socketdata.record.receive_data(bytes(allargs.get("buffer"))[:r])
-            else:
-                socketdata.record.receive_data(bytes(r)[: allargs.get("len")])
 
         return r
 
