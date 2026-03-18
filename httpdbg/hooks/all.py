@@ -28,7 +28,7 @@ def httprecord(
     client: bool = True,
     server: bool = False,
     ignore: tuple[tuple[str, int], ...] = (),
-    multiprocess: bool = True,
+    multiprocess: bool = False,
 ) -> Generator[HTTPRecords, None, None]:
     if records is None:
         records = HTTPRecords(client=client, server=server, ignore=ignore)
@@ -37,24 +37,4 @@ def httprecord(
         with hook_socket(records):
             with hook_h2(records):
                 with hook_fastapi(records):
-                    with hook_starlette(records):
-                        with hook_uvicorn(records):
-                            with hook_http(records):
-                                with hook_httpx(records):
-                                    with hook_requests(records):
-                                        with hook_urllib3(records):
-                                            with hook_aiohttp(records):
-                                                with hook_pytest(records):
-                                                    with hook_unittest(records):
-                                                        with hook_generic(
-                                                            records, initiators
-                                                        ):
-                                                            if multiprocess:
-                                                                with watcher_external(
-                                                                    records,
-                                                                    initiators,
-                                                                    server,
-                                                                ):
-                                                                    yield records
-                                                            else:
-                                                                yield records
+                    pass
