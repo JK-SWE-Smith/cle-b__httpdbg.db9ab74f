@@ -71,15 +71,15 @@ class TracerHTTP2:
         record = None
         if not is_client:
             if f"{socket_id}-{stream_id}" in self.sockets:
+                record = self.sockets[f"{socket_id}-{stream_id}"]
+                record.response.headers = headers
+        else:
+            if f"{socket_id}-{stream_id}" in self.sockets:
                 # this is a new request received by the server: we "close" the previous one
                 self.sockets.pop(f"{socket_id}-{stream_id}")
             record = HTTP2Record(initiator_id, group_id, is_client=False)
             record.request.headers = headers
             self.sockets[f"{socket_id}-{stream_id}"] = record
-        else:
-            if f"{socket_id}-{stream_id}" in self.sockets:
-                record = self.sockets[f"{socket_id}-{stream_id}"]
-                record.response.headers = headers
         return record
 
     def receive_data(
