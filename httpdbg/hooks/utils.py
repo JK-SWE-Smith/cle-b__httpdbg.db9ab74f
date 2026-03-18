@@ -38,7 +38,7 @@ def getcallargs(original_method, *args, **kwargs):
 def decorate(records: "HTTPRecords", method: Callable, hook: Callable):
     ori = method
     method = hook(records, method)
-    method.__httpdbg__ = ori  # type: ignore[attr-defined]
+    ori.__httpdbg__ = method  # type: ignore[attr-defined]
     return method
 
 
