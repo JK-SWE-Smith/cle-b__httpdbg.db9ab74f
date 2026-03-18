@@ -22,63 +22,38 @@ def print_msg(msg):
     print(msg)
 
 
-def pyhttpdbg(
-    params: argparse.Namespace, subparams: list[str], test_mode: bool = False
-):
-
-    set_env_for_logging(params.log_level, params.log)
-
-    sys.path.insert(0, "")  # to mimic the default python command behavior
-
-    def run_recorder(
-        records: HTTPRecords,
-        initiators: Union[list[str], None],
-        record_server: bool,
-        test_mode: bool,
-    ):
-        records.server = record_server
-        with httprecord(records, initiators, server=records.server):
-            if params.module:
-                run_module(subparams)
-            elif params.script:
-                run_script(subparams)
-            else:
-                run_console(records, test_mode)
-
-    if params.export_html:
-        records = HTTPRecords()
-
-        run_recorder(records, params.initiator, not params.only_client, test_mode)
-
-        export_html(records, Path(params.export_html))
-
-    else:
-        url = f"http://{params.host}:{params.port}/{'?hi=on' if params.console else ''}"
-
-        if not params.no_banner:
-            print_msg(f"  httpdbg - HTTP(S) requests available at {url}")
-
-        with httpdbg_srv(params.host, params.port) as records:
-
-            run_recorder(records, params.initiator, not params.only_client, test_mode)
-
-            if not (params.force_quit or test_mode):
-                if not params.no_banner:
-                    print_msg(f"  httpdbg - HTTP(S) requests available at {url}")
-
-                if params.keep_up:
-                    input("Press enter to quit")
-                else:
-                    # we keep the server up until all the requests have been loaded in the web interface
-                    print(
-                        "Waiting until all the requests have been loaded in the web interface."
-                    )
-                    print("Press Ctrl+C to quit.")
-                    try:
-                        while records.unread:
-                            time.sleep(0.5)
-                    except KeyboardInterrupt:  # pragma: no cover
-                        pass
+def pyhttpdbg(params: argparse.Namespace, subparams: list[str], test_mode: bool=False):
+    """TODO: Implement this function"""
+    # Set up logging
+    set_env_for_logging(params)
+    
+    # Start the HTTP debug server
+    port = httpdbg_srv.start(params)
+    
+    # Initialize HTTP records to collect
+    records = HTTPRecords()
+    
+    # Install hooks to capture HTTP requests/responses
+    httprecord.init(records)
+    
+    try:
+        # Run the target based on the mode
+        if params.mode == "console":
+            run_console(params, subparams)
+        elif params.mode == "module":
+            run_module(params, subparams)
+        elif params.mode == "script":
+            run_script(params, subparams)
+    finally:
+        # Stop the HTTP debug server
+        httpdbg_srv.stop()
+        
+        # Export the recorded HTTP transactions to HTML
+        export_html(records, params)
+        
+        # If not in test mode, display the output file path
+        if not test_mode:
+            print_msg(f"HTML output: {params.output_file}")
 
 
 def pyhttpdbg_entry_point(test_mode=False):
