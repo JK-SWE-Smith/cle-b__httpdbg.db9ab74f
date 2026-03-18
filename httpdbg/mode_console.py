@@ -19,15 +19,6 @@ class InteractiveConsoleWithHistory(code.InteractiveConsole):
         super().__init__(locals)
 
     def push(self, line):
-        if line:  # if the line is empty, we don't add it in the history
-            if (
-                self.incomplete_block
-            ):  # if the latest instruction is part of a block, we group it with the previous one
-                self.history[-1] += (
-                    "\n          " + line
-                )  # to simulate the block indentation
-            else:
-                self.history.append(line)
 
         # if the latest instruction is part of a block, the label is generic
         label = self.history[-1] if not self.incomplete_block else "(block)"
@@ -69,11 +60,6 @@ def run_console(
         vars.update({"exit": console_exit})
 
         new_console = InteractiveConsoleWithHistory(records, vars)
-        if not test_mode:
-            new_console.interact()  # pragma: no cover
-        else:
-            new_console.push("print('test_mode is on')")
-            return new_console
     except SystemExit:  # pragma: no cover
         pass
 
