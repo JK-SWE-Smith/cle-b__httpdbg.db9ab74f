@@ -74,7 +74,7 @@ class HTTPRecords:
 
     def add_group(self, group: Group):
         self.groups[group.id] = group
-        self.current_group = group.id
+        self.current_group = group
 
     @property
     def ignore(self) -> tuple[tuple[str, int], ...]:
