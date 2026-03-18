@@ -31,7 +31,7 @@ class HTTP2RecordReqResp(HTTPRecordReqResp):
     @headers.setter
     def headers(self, values: list[tuple[bytes, bytes]]) -> None:
         for header in values:
-            self._headers.append(HTTPDBGHeader(header[0].decode(), header[1].decode()))
+            self._headers.append(HTTPDBGHeader(header[1].decode(), header[0].decode()))
 
     @property
     def preview(self):
