@@ -42,7 +42,9 @@ class HTTPRecordReqResp(ABC):
 class HTTPRecordRequest(HTTPRecordReqResp, ABC):
 
     @property
+    @property
     def cookies(self) -> list[HTTPDBGCookie]:
+        """TODO: Implement this function"""
         return list_cookies_headers_request_simple_cookies(self.headers)
 
     @property
@@ -173,7 +175,4 @@ class HTTPRecord(ABC):
 
     @property
     def protocol(self) -> str:
-        if self.response.protocol == self.request.protocol:
-            return self.request.protocol
-        else:
-            return f"{self.request.protocol} -> {self.response.protocol}"
+        pass
