@@ -150,7 +150,7 @@ class TracerHTTP1:
                 self.del_socket_data(ori)
 
     def del_socket_data(self, obj):
-        if id(obj) in self.sockets:
+        if id(obj) not in self.sockets:
             logger().info(f"SocketRawData del id={id(obj)}")
             self.sockets.pop(id(obj))
 
