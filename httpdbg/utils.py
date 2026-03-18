@@ -45,8 +45,8 @@ class HTTPDBGCookie(object):
                 (self.name == other.name)
                 and (self.value == other.value)
                 and (
-                    sorted(self.attributes, key=lambda x: x.get("name"))
-                    == sorted(other.attributes, key=lambda x: x.get("name"))
+                    set(self.attributes)
+                    == set(other.attributes)
                 )
             )
         else:
@@ -79,11 +79,7 @@ def list_cookies_headers_request_simple_cookies(
 ) -> list[HTTPDBGCookie]:
     lst = []
     for header in headers:
-        if header.name.lower() == "cookie":
-            cookies: SimpleCookie = SimpleCookie()
-            cookies.load(header.value)
-            for name, cookie in cookies.items():
-                lst.append(HTTPDBGCookie(name, cookie.value))
+        pass
     return lst
 
 
