@@ -492,51 +492,53 @@ def set_hook_for_socket_sendall(records: HTTPRecords, method: Callable):
 # action: Append the data to an existing SocketRawData. Check if this is an HTTP request.
 # and record it if this is case, otherwise delete the temporay SocketRawData.
 def set_hook_for_socket_send(records: HTTPRecords, method: Callable):
-    def hook(self, data, *args, **kwargs):
-        socketdata = records._tracerhttp1.get_socket_data(self, request=True)
-        if socketdata:
-            logger().info(
-                f"SEND - self={self} id={id(self)} socketdata={socketdata} bytes={(b''+data)[:20]} args={args} kwargs={kwargs}"
-            )
-
-        size = method(self, data, *args, **kwargs)
-
-        if socketdata:
-            if socketdata.record:
-                socketdata.record.send_data(data[:size])
-            else:
-                socketdata.rawdata += data[:size]
-                http_detected = socketdata.http_detected()
-                if http_detected:
-                    with httpdbg_initiator(
-                        records,
-                        method,
-                        self,
-                        data,
-                        *args,
-                        **kwargs,
-                    ) as initiator_and_group:
-                        initiator, group, is_new = initiator_and_group
-                        if is_new:
-                            tbegin = socketdata.tbegin - datetime.timedelta(
-                                milliseconds=1
+    def set_hook_for_socket_send(records: HTTPRecords, method: Callable):
+        def hook(self, data, *args, **kwargs):
+            socketdata = records._tracerhttp1.get_socket_data(self, request=True)
+            if socketdata:
+                logger().info(
+                    f"SEND - self={self} id={id(self)} socketdata={socketdata} data={(b''+bytes(data))[:20]!r} type={type(data)} args={args} kwargs={kwargs}"
+                )
+            if socketdata:
+                if socketdata.record:
+                    socketdata.record.send_data(data)
+                else:
+                    socketdata.rawdata += data
+                    http_detected = socketdata.http_detected()
+                    if http_detected:
+                        logger().info("SEND - http detected")
+                        with httpdbg_initiator(
+                            records,
+                            method,
+                            self,
+                            data,
+                            *args,
+                            **kwargs,
+                        ) as initiator_and_group:
+                            initiator, group, is_new = initiator_and_group
+                            if is_new:
+                                tbegin = socketdata.tbegin - datetime.timedelta(
+                                    milliseconds=1
+                                )
+                                initiator.tbegin = tbegin
+                                group.tbegin = tbegin
+                            socketdata.record = HTTP1Record(
+                                initiator.id,
+                                group.id,
+                                records.current_tag,
+                                tbegin=socketdata.tbegin,
                             )
-                            initiator.tbegin = tbegin
-                            group.tbegin = tbegin
-                        socketdata.record = HTTP1Record(
-                            initiator.id,
-                            group.id,
-                            records.current_tag,
-                            tbegin=socketdata.tbegin,
-                        )
-                        socketdata.record.address = socketdata.address
-                        socketdata.record.ssl = socketdata.ssl
-                        socketdata.record.send_data(socketdata.rawdata)
-                        if records.client:
-                            records.requests[socketdata.record.id] = socketdata.record
-                elif http_detected is False:  # if None, there is nothing to do
-                    records._tracerhttp1.mark_as_not_a_http_request(self)
-        return size
+                            socketdata.record.address = socketdata.address
+                            socketdata.record.ssl = socketdata.ssl
+                            socketdata.record.send_data(socketdata.rawdata)
+                            if records.client:
+                                records.requests[socketdata.record.id] = socketdata.record
+                    elif http_detected is False:  # if None, there is nothing to do
+                        records._tracerhttp1.mark_as_not_a_http_request(self)
+
+            return method(self, data, *args, **kwargs)
+
+        return hook
 
     return hook
 
