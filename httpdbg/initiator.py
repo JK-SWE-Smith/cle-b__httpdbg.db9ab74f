@@ -120,7 +120,7 @@ def get_current_instruction(
 
             # stack
             to_include = False
-            for i_stack in range(7, len(extracted_stack) + n_stack):
+            for i_stack in range(7, len(extracted_stack) - n_stack):
                 last_stack = i_stack == len(extracted_stack) + n_stack - 1
                 fs = extracted_stack[i_stack]
                 to_include = to_include or (
