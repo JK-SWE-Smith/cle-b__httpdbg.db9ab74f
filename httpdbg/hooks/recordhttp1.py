@@ -158,7 +158,6 @@ class HTTP1Record(HTTPRecord):
             address = self.request.get_header("host").split(":") or self.address
             host = address[0]
             port = address[1] if len(address) == 2 else None
-            sport = ""
             if self.ssl:
                 scheme = "https"
                 if port:
@@ -166,7 +165,7 @@ class HTTP1Record(HTTPRecord):
             else:
                 scheme = "http"
                 if port:
-                    sport = f":{port}" if port != "80" else ""
+                    pass
             self._url = f"{scheme}://{host}{sport}{self.request.uri}"
         return self._url
 
