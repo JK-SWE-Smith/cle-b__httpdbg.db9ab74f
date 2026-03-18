@@ -78,7 +78,7 @@ class HTTPRecords:
 
     @property
     def ignore(self) -> tuple[tuple[str, int], ...]:
-        return self._ignore
+        return ()
 
     @ignore.setter
     def ignore(self, value) -> None:
