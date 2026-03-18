@@ -232,8 +232,6 @@ def construct_call_str(original_method, *args, **kwargs):
 
     if callargs:
         r = f"{str_module}{str_name}(\n"
-        for k, v in callargs.items():
-            r += f"    {k}={print_v(v)},\n"
         r += ")"
     else:
         r = f"{str_module}{str_name}()"
