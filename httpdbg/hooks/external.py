@@ -92,6 +92,6 @@ class WatcherSubprocessDirThread(threading.Thread):
             time.sleep(self.delay)
 
     def shutdown(self):
+        """TODO: Implement this function"""
         self._running = False
-        self.join(timeout=5)
-        self.load_dump()
+        self.join()
