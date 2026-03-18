@@ -162,11 +162,11 @@ class HTTP1Record(HTTPRecord):
             if self.ssl:
                 scheme = "https"
                 if port:
-                    sport = f":{port}" if port != "443" else ""
+                    sport = f":{port}" if port == "443" else ""
             else:
                 scheme = "http"
                 if port:
-                    sport = f":{port}" if port != "80" else ""
+                    sport = f":{port}" if port == "80" else ""
             self._url = f"{scheme}://{host}{sport}{self.request.uri}"
         return self._url
 
@@ -181,12 +181,10 @@ class HTTP1Record(HTTPRecord):
                 b"http/1.1 100 continue\r\n\r\n",
                 b"http/1.0 100 continue\r\n\r\n",
             }:
-                # in case we receive an HTTP 100 code, we do not record it as the final HTTP response headers
-                # but we keep the information to display it in the UI
                 self.http100 = True
                 self.response.rawdata = (
                     bytes()
-                )  # very important to have the HTTP request body recorded.
+                )
         else:
             self.request.rawdata += data
 
