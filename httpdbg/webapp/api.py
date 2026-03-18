@@ -83,26 +83,6 @@ class RequestListPayload(JSONEncoder):
             "groups": {},
         }
 
-        for id, req in records.requests.items():
-            payload["requests"][id] = {
-                "id": req.id,
-                "url": req.url,
-                "netloc": req.netloc,
-                "urlext": req.urlext,
-                "status_code": req.status_code,
-                "http100": req.http100,
-                "protocol": req.protocol,
-                "reason": req.reason,
-                "verb": req.method,
-                "tag": req.tag,
-                "initiator_id": req.initiator_id,
-                "group_id": req.group_id,
-                "in_progress": req.in_progress,
-                "is_server": not req.is_client,
-                "tbegin": req.tbegin.isoformat(),
-                "last_update": req.last_update.isoformat(),
-            }
-
         for id, initiator in records.initiators.items():
             payload["initiators"][id] = initiator.to_json(full=True)
 
