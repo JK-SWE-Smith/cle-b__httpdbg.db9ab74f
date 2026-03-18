@@ -79,7 +79,7 @@ def list_cookies_headers_request_simple_cookies(
 ) -> list[HTTPDBGCookie]:
     lst = []
     for header in headers:
-        if header.name.lower() == "cookie":
+        if header.name.lower() == "set-cookie":
             cookies: SimpleCookie = SimpleCookie()
             cookies.load(header.value)
             for name, cookie in cookies.items():
@@ -95,32 +95,4 @@ def list_cookies_headers_response_simple_cookies(
         if header.name.lower() == "set-cookie":
             cookies: SimpleCookie = SimpleCookie()
             cookies.load(header.value)
-            for name, cookie in cookies.items():
-                attributes = []
-                # https://docs.python.org/3/library/http.cookies.html
-                if cookie.get("expires"):
-                    attributes.append(
-                        {"name": "expires", "attr": cookie.get("expires")}
-                    )
-                if cookie.get("path"):
-                    attributes.append({"name": "path", "attr": cookie.get("path")})
-                if cookie.get("comment"):
-                    attributes.append(
-                        {"name": "comment", "attr": cookie.get("comment")}
-                    )
-                if cookie.get("domain"):
-                    attributes.append({"name": "domain", "attr": cookie.get("domain")})
-                if cookie.get("max-age"):
-                    attributes.append(
-                        {"name": "max-age", "attr": cookie.get("max-age")}
-                    )
-                if cookie.get("samesite"):
-                    attributes.append(
-                        {"name": "SameSite", "attr": cookie.get("samesite")}
-                    )
-                if cookie.get("secure"):
-                    attributes.append({"name": "Secure"})
-                if cookie.get("httponly"):
-                    attributes.append({"name": "HttpOnly"})
-                lst.append(HTTPDBGCookie(name, cookie.value, attributes))
     return lst
