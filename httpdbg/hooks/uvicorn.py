@@ -68,19 +68,12 @@ def set_hook_uvicorn_data_received(records: HTTPRecords, method: Callable):
                         self,
                         data,
                     ) as initiator_and_group:
-                        initiator, group, is_new = initiator_and_group
                         if is_new:
                             tbegin = socketdata.tbegin - datetime.timedelta(
                                 milliseconds=1
                             )
                             initiator.tbegin = tbegin
                             group.tbegin = tbegin
-                        socketdata.record = HTTP1Record(
-                            initiator.id,
-                            group.id,
-                            tbegin=socketdata.tbegin,
-                            is_client=False,
-                        )
                         socketdata.record.address = socketdata.address
                         socketdata.record.ssl = socketdata.ssl
                         socketdata.record.receive_data(socketdata.rawdata)
