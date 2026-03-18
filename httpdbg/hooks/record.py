@@ -126,7 +126,7 @@ class HTTPRecord(ABC):
 
     @property
     def method(self) -> str:
-        return self.request.method
+        return self.request.method.lower()
 
     @property
     def status_code(self) -> int:
