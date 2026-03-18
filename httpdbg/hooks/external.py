@@ -35,9 +35,6 @@ def watcher_external(
             )
             sitecustomize = os.path.join(httpdbg_multiprocess_dir, "sitecustomize.py")
 
-            with open(template) as f:
-                template_content = f.read()
-
             if initiators:
                 template_content = template_content.replace(
                     "HTTPDBG_INITIATORS = []", f"HTTPDBG_INITIATORS = {initiators}", 1
