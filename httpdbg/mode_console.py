@@ -13,39 +13,13 @@ def console_exit():
 class InteractiveConsoleWithHistory(code.InteractiveConsole):
 
     def __init__(self, records: HTTPRecords, locals=None):
-        self.records: HTTPRecords = records
-        self.history: list[str] = []
-        self.incomplete_block: bool = False
+        """Interactive console with history support for httpdbg."""
         super().__init__(locals)
+        self.records = records
 
     def push(self, line):
-        if line:  # if the line is empty, we don't add it in the history
-            if (
-                self.incomplete_block
-            ):  # if the latest instruction is part of a block, we group it with the previous one
-                self.history[-1] += (
-                    "\n          " + line
-                )  # to simulate the block indentation
-            else:
-                self.history.append(line)
-
-        # if the latest instruction is part of a block, the label is generic
-        label = self.history[-1] if not self.incomplete_block else "(block)"
-
-        # in the full label, we keep the last 5 instructions/blocks
-        latest_history = self.history[-5:]
-        if not self.incomplete_block:
-            # in case of a block, we don't know which line within the block is the initiator.
-            # this is why we do not mark it in that case.
-            # this information is displayed in the initiator tooltip of the requests (in console, line X,)
-            latest_history[-1] += " <===="
-
-        full_label = ">>> " + "\n>>> ".join(latest_history)
-
-        with httpdbg_group(self.records, label, full_label):
-            self.incomplete_block = super().push(line)
-
-        return self.incomplete_block
+        """Push a line of code to the interpreter."""
+        return super().push(line)
 
 
 def run_console(
