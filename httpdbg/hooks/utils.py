@@ -18,18 +18,6 @@ def getcallargs(original_method, *args, **kwargs):
 
     callargs: dict[str, Any] = dict()
 
-    try:
-        callargs = (
-            inspect.signature(original_method).bind_partial(*args, **kwargs).arguments
-        )
-    except Exception as ex:
-        logger().debug(f"getcallargs - exception {str(ex)}")
-        # TypeError('too many positional arguments') may occur when using pytest (seems related to teardown_method)
-        i = 0
-        for arg in args:
-            i += 1
-            callargs[f"_positional_argument{i}"] = arg
-
     callargs.update(kwargs)
     logger().info(f"getcallargs {original_method} - {[arg for arg in callargs]}")
     return callargs
