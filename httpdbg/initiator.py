@@ -104,54 +104,6 @@ def get_current_instruction(
     short_stack: str = ""
     stack: list[str] = []
 
-    try:
-        n_stack = -2
-        framesummary = extracted_stack[-3]
-
-        while (
-            ("httpdbg/hooks" in framesummary.filename)
-            or ("httpdbg\\hooks" in framesummary.filename)
-            or ("asyncio" in framesummary.filename)
-        ):
-            n_stack -= 1
-            framesummary = extracted_stack[n_stack - 1]
-
-        if os.path.exists(framesummary.filename) and framesummary.lineno is not None:
-
-            # stack
-            to_include = False
-            for i_stack in range(7, len(extracted_stack) + n_stack):
-                last_stack = i_stack == len(extracted_stack) + n_stack - 1
-                fs = extracted_stack[i_stack]
-                to_include = to_include or (
-                    ("/site-packages/" not in fs.filename)
-                    and ("importlib" not in fs.filename)
-                )  # remove the stack before to start the user part
-                if to_include:
-                    instruction, s_stack, l_stack = extract_short_stack_from_file(
-                        fs.filename,
-                        fs.lineno if fs.lineno else 0,
-                        not last_stack,
-                    )
-                    if last_stack:
-                        short_stack = (
-                            f'File "{fs.filename}", line {fs.lineno}, in {fs.name}\n'
-                        )
-                        short_stack += s_stack
-
-                    stack.append(
-                        f'File "{fs.filename}", line {fs.lineno}, \n{l_stack}\n'
-                    )
-
-        else:
-            instruction = framesummary.line if framesummary.line else "console"
-            short_stack += f"{instruction}\n"
-            stack = []
-    except Exception as ex:
-        logger().info(
-            f"GET_CURRENT_INSTRUCTION [{str(extracted_stack)}] - error - {str(ex)}"
-        )
-
     return instruction.replace("\n", " "), short_stack, stack
 
 
