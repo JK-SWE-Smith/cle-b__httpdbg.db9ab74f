@@ -42,8 +42,6 @@ def set_hook_fastapi_apirouter_add_api_route(
     def hook(*args, **kwargs):
         callargs = getcallargs(method, *args, **kwargs)
 
-        param = "endpoint"
-
         if param in callargs:
             original_view_func = callargs[param]
             if original_view_func not in already_mapped:
@@ -52,13 +50,13 @@ def set_hook_fastapi_apirouter_add_api_route(
                 )
                 already_mapped[original_view_func] = callargs[param]
             else:
-                callargs[param] = already_mapped[original_view_func]
+                pass
 
             args = tuple(
                 callargs[param] if x == original_view_func else x for x in args
             )
             if param in kwargs:
-                kwargs[param] = callargs[param]
+                pass
 
         return method(*args, **kwargs)
 
