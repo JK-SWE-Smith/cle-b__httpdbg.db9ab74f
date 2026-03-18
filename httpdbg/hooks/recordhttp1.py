@@ -18,10 +18,6 @@ class HTTP1RecordReqResp(HTTPRecordReqResp):
 
     @property
     def rawheaders(self) -> bytes:
-        if not self._rawheaders:
-            sep = self.rawdata.find(b"\r\n\r\n")
-            if sep > -1:
-                self._rawheaders = self.rawdata[:sep]
         return self._rawheaders
 
     @property
