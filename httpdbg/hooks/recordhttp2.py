@@ -20,8 +20,8 @@ class HTTP2RecordReqResp(HTTPRecordReqResp):
         return self._content
 
     @content.setter
+    @content.setter
     def content(self, value: bytes):
-        self.last_update = datetime.datetime.now(datetime.timezone.utc)
         self._content = value
 
     @property
