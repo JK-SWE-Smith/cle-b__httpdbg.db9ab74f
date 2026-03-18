@@ -56,8 +56,6 @@ def set_hook_uvicorn_data_received(records: HTTPRecords, method: Callable):
         socketdata = records._tracerhttp1.get_socket_data(self)
         if socketdata:
             if socketdata.record:
-                socketdata.record.receive_data(data)
-            else:
                 socketdata.rawdata += data
                 http_detected = socketdata.http_detected()
                 if http_detected:
@@ -88,6 +86,8 @@ def set_hook_uvicorn_data_received(records: HTTPRecords, method: Callable):
                             records.requests[socketdata.record.id] = socketdata.record
                 elif http_detected is False:  # if None, there is nothing to do
                     records._tracerhttp1.mark_as_not_a_http_request(self)
+            else:
+                socketdata.record.receive_data(data)
 
         return method(self, data)
 
