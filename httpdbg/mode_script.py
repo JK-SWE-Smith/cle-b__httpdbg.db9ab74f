@@ -8,25 +8,28 @@ from httpdbg.log import logger
 
 
 def run_script(argv: list[str]) -> None:
-
-    if len(argv) == 0:
-        exit("script mode - error - python file required, but none set")
-
+    """TODO: Implement this function"""
+    if not argv:
+        return
+    
+    script_path = argv[0]
+    script_args = argv[1:]
+    
+    # Save the original sys.argv
+    old_argv = sys.argv
+    
+    # Set sys.argv to the script arguments
+    sys.argv = [script_path] + script_args
+    
     try:
-        original_sys_path = sys.path
-        original_sys_argv = sys.argv
-
-        sys.path.insert(0, os.path.abspath(argv[0]))
-        sys.argv = argv
-
-        runpy.run_path(argv[0], run_name="__main__")
-    except SystemExit as ex:
-        # in some case, for example when executing unittest tests from a script,
-        # the SystemExit exception is raised by the script itself so we catch it.
-        # TODO propagate the SystemExit value when httpdbg terminates.
-        logger().info(f"run_script - exception SystemExit - {str(ex)}")
+        # Run the script
+        runpy.run_path(script_path, run_name='__main__')
+    except SystemExit:
+        # Allow SystemExit to propagate (e.g., from sys.exit())
+        pass
     except Exception:
-        traceback.print_exc()
+        # Log any other exceptions that occur
+        logger.error(traceback.format_exc())
     finally:
-        sys.path = original_sys_path
-        sys.argv = original_sys_argv
+        # Restore the original sys.argv
+        sys.argv = old_argv
