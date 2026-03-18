@@ -45,17 +45,6 @@ class HTTP1RecordReqResp(HTTPRecordReqResp):
         rawdata = bytes()
 
         sep = self.rawdata.find(b"\r\n\r\n")
-        if sep > -1:
-            rawcontent = self.rawdata[sep + 4 :]
-
-            content_length = self.get_header("Content-Length")
-
-            if content_length:
-                rawdata = rawcontent[: min(len(rawcontent), int(content_length))]
-            elif "chunked" in self.get_header("Transfer-Encoding", "").lower():
-                rawdata = chunked_to_bytes(rawcontent)
-            else:
-                rawdata = rawcontent
 
         return rawdata
 
