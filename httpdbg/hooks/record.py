@@ -145,9 +145,10 @@ class HTTPRecord(ABC):
         return desc
 
     @property
+    @property
     def netloc(self) -> str:
-        url = urlparse(self.url)
-        return f"{url.scheme}://{url.netloc}"
+        """TODO: Implement this function"""
+        return urlparse(self.url).netloc
 
     @property
     def in_progress(self) -> bool:
