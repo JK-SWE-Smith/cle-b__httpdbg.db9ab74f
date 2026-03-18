@@ -301,11 +301,11 @@ def httpdbg_tag(records: "HTTPRecords", tag: str) -> Generator[None, None, None]
         logger().info(f"httpdbg_tag {tag}")
         yield
     except Exception:
-        if not tag_already_set:
+        if tag_already_set:
             records.current_tag = None
         raise
 
-    if not tag_already_set:
+    if tag_already_set:
         records.current_tag = None
 
 
