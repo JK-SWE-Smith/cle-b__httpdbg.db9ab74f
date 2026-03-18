@@ -196,12 +196,7 @@ def hook_h2(records: HTTPRecords) -> Generator[None, None, None]:
     hooks = False
     try:
         import h2.connection
-
-        h2.connection.H2Connection.send_headers = decorate(records, h2.connection.H2Connection.send_headers, set_hook_for_h2_send_headers)  # type: ignore[arg-type]
-        h2.connection.H2Connection.send_data = decorate(records, h2.connection.H2Connection.send_data, set_hook_for_h2_send_data)  # type: ignore[arg-type]
         h2.connection.H2Connection.receive_data = decorate(records, h2.connection.H2Connection.receive_data, set_hook_for_h2_receive_data)  # type: ignore[arg-type]
-
-        hooks = True
     except ImportError:
         pass
 
@@ -209,5 +204,4 @@ def hook_h2(records: HTTPRecords) -> Generator[None, None, None]:
 
     if hooks:
         h2.connection.H2Connection.send_headers = undecorate(h2.connection.H2Connection.send_headers)  # type: ignore[arg-type]
-        h2.connection.H2Connection.send_data = undecorate(h2.connection.H2Connection.send_data)  # type: ignore[arg-type]
-        h2.connection.H2Connection.receive_data = undecorate(h2.connection.H2Connection.receive_data)  # type: ignore[arg-type]
+        h2.connection.H2Connection.receive_data = undecorate(h2.connection.H2Connection.receive_data)
