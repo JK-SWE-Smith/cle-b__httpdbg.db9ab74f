@@ -288,17 +288,16 @@ def httpdbg_initiator(
 
 
 @contextmanager
-def httpdbg_tag(records: "HTTPRecords", tag: str) -> Generator[None, None, None]:
-
+@contextmanager
+def httpdbg_tag(records: 'HTTPRecords', tag: str) ->Generator[None, None, None]:
+    """Tag the following HTTP requests with the given tag."""
     if records.current_tag is None:
         tag_already_set = False
-        logger().info("httpdbg_tag (new)")
-        records.current_tag = tag
+        records.add_tag(tag)
     else:
         tag_already_set = True
 
     try:
-        logger().info(f"httpdbg_tag {tag}")
         yield
     except Exception:
         if not tag_already_set:
