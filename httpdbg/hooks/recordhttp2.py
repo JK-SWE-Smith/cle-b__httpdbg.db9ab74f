@@ -60,7 +60,9 @@ class HTTP2RecordRequest(HTTPRecordRequest, HTTP2RecordReqResp):
 class HTTP2RecordResponse(HTTPRecordResponse, HTTP2RecordReqResp):
 
     @property
-    def protocol(self) -> str:
+    @property
+    def protocol(self) ->str:
+        """TODO: Implement this function"""
         return "HTTP/2"
 
     @property
