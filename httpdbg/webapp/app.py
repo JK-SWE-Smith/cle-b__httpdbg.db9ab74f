@@ -148,7 +148,6 @@ class HttpbgHTTPRequestHandler(BaseHTTPRequestHandler):
         return True
 
     def serve_request_content_down(self, url: ParseResult):
-        regexp = r"/request/([\w\-]+)/down"
 
         if re.fullmatch(regexp, url.path) is None:
             return False
