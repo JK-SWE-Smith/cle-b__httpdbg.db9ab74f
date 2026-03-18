@@ -192,22 +192,31 @@ def set_hook_for_h2_receive_data(records: HTTPRecords, method: Callable):
 
 
 @contextmanager
-def hook_h2(records: HTTPRecords) -> Generator[None, None, None]:
-    hooks = False
+def hook_h2(records: HTTPRecords) ->Generator[None, None, None]:
+    """TODO: Implement this function"""
+    import h2.connection
+    
+    records._tracerhttp2 = TracerHTTP2()
+    
+    # get the methods to hook
+    h2_send_headers = h2.connection.H2Connection.send_headers
+    h2_send_data = h2.connection.H2Connection.send_data
+    h2_receive_data = h2.connection.H2Connection.receive_data
+    
+    # create the hooked methods
+    hooked_send_headers = set_hook_for_h2_send_headers(records, h2_send_headers)
+    hooked_send_data = set_hook_for_h2_send_data(records, h2_send_data)
+    hooked_receive_data = set_hook_for_h2_receive_data(records, h2_receive_data)
+    
+    # decorate the methods
+    decorate(h2.connection.H2Connection, "send_headers", hooked_send_headers)
+    decorate(h2.connection.H2Connection, "send_data", hooked_send_data)
+    decorate(h2.connection.H2Connection, "receive_data", hooked_receive_data)
+    
     try:
-        import h2.connection
-
-        h2.connection.H2Connection.send_headers = decorate(records, h2.connection.H2Connection.send_headers, set_hook_for_h2_send_headers)  # type: ignore[arg-type]
-        h2.connection.H2Connection.send_data = decorate(records, h2.connection.H2Connection.send_data, set_hook_for_h2_send_data)  # type: ignore[arg-type]
-        h2.connection.H2Connection.receive_data = decorate(records, h2.connection.H2Connection.receive_data, set_hook_for_h2_receive_data)  # type: ignore[arg-type]
-
-        hooks = True
-    except ImportError:
-        pass
-
-    yield
-
-    if hooks:
-        h2.connection.H2Connection.send_headers = undecorate(h2.connection.H2Connection.send_headers)  # type: ignore[arg-type]
-        h2.connection.H2Connection.send_data = undecorate(h2.connection.H2Connection.send_data)  # type: ignore[arg-type]
-        h2.connection.H2Connection.receive_data = undecorate(h2.connection.H2Connection.receive_data)  # type: ignore[arg-type]
+        yield
+    finally:
+        # undecorate the methods
+        undecorate(h2.connection.H2Connection, "send_headers")
+        undecorate(h2.connection.H2Connection, "send_data")
+        undecorate(h2.connection.H2Connection, "receive_data")
